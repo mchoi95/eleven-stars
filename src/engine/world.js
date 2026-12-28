@@ -33,7 +33,7 @@ export function material(name, kind = 'probe', o = {}) {
   const u = { ...U, tC: { value: WHITE }, tN: { value: FLATN }, uCol: { value: new THREE.Color(1, 1, 1) }, uRough: { value: m.rough ?? 1 }, uMetal: { value: m.metal ?? 0 }, uEmit: { value: new THREE.Color(...(m.emit || [0, 0, 0])).multiplyScalar(m.emitBake || 1) }, uUV: { value: 1 }, uAlpha: { value: 1 }, tLM: { value: o.lm || null } }
   if (m.tex) { def.TEX = 1; u.tC.value = tex('assets/tex/' + m.tex + '_c.webp', true); u.tN.value = tex('assets/tex/' + m.tex + '_n.webp'); if (m.metal) u.uMetal.value = m.metal }
   else u.uCol.value.setRGB(...m.color)
-  if (m.cloth) def.CLOTH = 1; if (m.wax === 1) def.CANDLEWAX = 1; if (m.wax === 2) { def.WAX = 1; u.uMelt = { value: 0 }; u.uGlow = { value: 0 }; u.uHit = { value: 0 } } if (m.emit) def.FLICK = 1
+  if (m.cloth) def.CLOTH = 1; if (m.wax === 1) def.CANDLEWAX = 1; if (m.wax === 2) { def.WAX = 1; u.uMelt = { value: 0 }; u.uGlow = { value: 0 }; u.uHit = { value: 0 } } if (m.emit) def.FLICK = 1; if (m.pup) def.PUP = m.pup
   if (o.uniforms) Object.assign(u, o.uniforms)
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: S.VERT, fragmentShader: S.FRAG, defines: def, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true })
   mat.name = name; return mat

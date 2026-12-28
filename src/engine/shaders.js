@@ -100,6 +100,16 @@ void main(){
   #ifdef TEX
   { vec2 u=vUv*uUV; alb*=texture2D(tC,u).rgb; vec3 n=texture2D(tN,u).rgb; vec2 xy=n.xy*2.-1.; ro=clamp(n.z*uRough,.04,1.); N=bump(Ng,u,vec3(xy*1.15,sqrt(max(1.-dot(xy,xy),.05)))); }
   #endif
+  #ifdef PUP
+  { float ao=clamp(vUv.x,0.,1.); vec3 q3=vL*vec3(1.,1.,1.); float fb=sin(q3.x*510.+sin(q3.y*330.)*2.)*sin(q3.y*470.+sin(q3.z*390.)*2.)*sin(q3.z*530.); float hh=fb*.35;
+    #if PUP==2
+    float ua=atan(vL.x,vL.z)*9.5; float fu=abs(fract(ua)-.5); float st=sin((vL.y*150.+fu*2.4)*3.1416)*.5+.5; float gr=smoothstep(.5,.38,fu); hh=st*.7+gr*.6; alb*=.55+.62*st*(.6+.4*gr);
+    #else
+    alb*=.92+.16*fb;
+    #endif
+    vec3 dx=dFdx(vP),dy=dFdy(vP); float hx=dFdx(hh),hy=dFdy(hh); vec3 rx=cross(dy,N),ry=cross(N,dx); float dt=dot(dx,rx); float fdl=length(dx)+length(dy); N=normalize(abs(dt)*N-sign(dt)*(hx*rx+hy*ry)*.0022*smoothstep(.006,.0015,fdl)); 
+    alb*=mix(vec3(.20,.15,.14),vec3(1.),smoothstep(.0,.95,ao)); alb=mix(alb,alb*vec3(1.12,.50,.44),clamp(vUv.y,0.,1.)*.75); }
+  #endif
   #ifdef BRASSY
   { float n=sin(vL.x*31.+vL.y*17.)*sin(vL.z*29.-vL.y*13.); ro=clamp(ro+n*.10,.08,1.); alb*=.86+.14*n; }
   #endif
@@ -148,7 +158,7 @@ void main(){
   #endif
   S+=e*F*uEnv*occ; }
   #endif
-  #ifdef CLOTH
+  #if defined(CLOTH)||defined(PUP)
   { float fz=pow(clamp(1.-dot(N,V),0.,1.),2.5); S+=E*alb*fz*2.2+E*.02*fz; }
   #endif
   vec3 c=dif*E+S;
@@ -159,8 +169,8 @@ void main(){
   { float nv=clamp(dot(N,V),0.,1.); float fz=pow(1.-nv,3.); float soft=pow(1.-nv,1.4);
     c+=alb*pa*1.6*(.5+.5*soft)+fz*(pa*.16+vec3(.004,.005,.007));
     float n1=sin(vL.x*17.+sin(vL.y*6.+vL.z*8.)*1.6)*sin(vL.z*19.+sin(vL.y*5.+vL.x*7.)*1.7)*.5+.5; float n2=sin(vL.x*41.+vL.y*13.)*sin(vL.z*37.-vL.y*17.)*.5+.5; float nn=n1*.72+n2*.28;
-    float m=smoothstep(.04,1.,uMelt); float hot=smoothstep(1.02-m*1.05,1.32-m*1.0,nn+.22*soft); vec3 heat=mix(vec3(.75,.12,.012),vec3(1.,.42,.08),hot);
-    c+=heat*(min(trans,vec3(5.))*.15*(.35+.65*fz)+uGlow*(.03+.4*fz)+m*(.05+.10*soft)+hot*(.35+.5*m)); c+=vec3(1.,.8,.55)*uHit*(.10+fz); }
+    float m=smoothstep(.04,1.,uMelt); float hot=smoothstep(1.02-m*1.05,1.32-m*1.0,nn+.22*soft); vec3 heat=mix(vec3(.75,.12,.012),vec3(1.,.34,.05),hot);
+    c+=heat*(min(trans,vec3(5.))*.15*(.35+.65*fz)+uGlow*(.03+.4*fz)+m*(.05+.10*soft)+hot*(.26+.42*m)); c+=vec3(1.,.8,.55)*uHit*(.10+fz); }
   #endif
   c+=uEmit;
   #ifdef FLICK

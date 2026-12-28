@@ -133,22 +133,23 @@ def coatw(V_,w,hip):
         if b[:2] in('sn','ft','ha','fa','ua'): w[out&(np.abs(V_[:,0])<.30),i]*=.02
     return w
 # ---------------------------------------------------------------- people: felt and wool puppets, bead eyes, scarves
-def person(K,name,J,h=1.0,coat='navy',scarf='redwool',hat=None,hair='hair',skirt=False,head=.115,seed=1,res=.011,beard=False,shawl=None,bulk=1.0):
+def person(K,name,J,h=1.0,coat='navy',scarf='redwool',hat=None,hair='hair',skirt=False,head=.115,seed=1,res=.011,beard=False,shawl=None,bulk=1.0,kid=False):
     G=lambda k:np.array(J[k],'f4'); hip=J['hips'][1]; ch=J['chest'][1]; nk=J['neck'][1]; r=rng(seed); hr=head; hc=np.array([0,nk+hr*1.02,.012],'f4'); sh=abs(J['uaL'][0]); u=sh/.17
     def coatf(P):
         D=ell(P,(0,hip,0),(.115*u*bulk,.12*u,.095*u*bulk)); D=sm(D,cap(P,(0,hip,0),(0,ch,0),.100*u*bulk,.112*u*bulk),.05*u); D=sm(D,cap(P,(-sh*.8,ch+.09*u,-.005),(sh*.8,ch+.09*u,-.005),.055*u),.05*u); D=sm(D,cap(P,(0,ch,0),(0,nk,0),.07*u,.052*u),.04*u)
         for s,k in((1,'L'),(-1,'R')):
-            a,e,w=G('ua'+k),G('fa'+k),G('ha'+k); d=(w-e)/np.linalg.norm(w-e); D=sm(D,cap(P,a,e,.052*u,.045*u),.035*u); D=sm(D,cap(P,e,w-d*.015*u,.046*u,.043*u),.02*u); D=sm(D,torus(P,(0,-9,0),.1,.01),.001)
-        y0,y1=hip+.08*u,(hip-.40*u if not skirt else .10*u); q=np.clip((y0-P[:,1])/(y0-y1),0,1); an=np.arctan2(P[:,0],P[:,2]); rad=np.hypot(P[:,0]/1.12,P[:,2]); R0=(.105+(.085 if not skirt else .15)*q**.8)*u*bulk*(1+.05*np.sin(an*7+seed)*q+.025*np.sin(an*15)*q)
+            a,e,w=G('ua'+k),G('fa'+k),G('ha'+k); d=(w-e)/np.linalg.norm(w-e); D=sm(D,cap(P,a,e,.055*u*bulk**.6,.050*u*bulk**.6),.035*u); D=sm(D,cap(P,e,w-d*.015*u,.050*u*bulk**.6,.052*u*bulk**.6),.02*u); D=sm(D,torus(P,(0,-9,0),.1,.01),.001); D=sm(D,torus(P,(0,-9,0),.1,.01),.001)
+        y0,y1=hip+.08*u,(hip-.40*u if not skirt else .10*u); q=np.clip((y0-P[:,1])/(y0-y1),0,1); an=np.arctan2(P[:,0],P[:,2]); rad=np.hypot(P[:,0]/1.12,P[:,2]); R0=((.128 if kid else .118)+(.095 if not skirt else .15)*q**.8)*u*bulk*(1+.05*np.sin(an*7+seed)*q+.025*np.sin(an*15)*q)
         m=np.maximum(np.abs(rad-R0)-.014*u,np.maximum(P[:,1]-y0,y1-P[:,1]))
         if not skirt: m=np.maximum(m,((.10+.25*q)-np.abs(an))*.12*u)
         D=sm(D,m*.85,.03*u); 
-        for i in range(4): D=np.minimum(D,np.linalg.norm(P-np.array([.03*u,ch+.03*u-i*.085*u,.112*u*bulk+.004-.004*i],'f4'),axis=1)-.0115*u)
+        D=sm(D,torus(P,(0,nk-.03*u,.0),.085*u*bulk**.5,.030*u,1,(1.15,1.0)),.02*u)
+        for s in(1,-1): D=sm(D,rbox(P,(s*.075*u*bulk,hip+.02*u,.108*u*bulk),(.034*u,.036*u,.012*u),.008*u),.006*u)
         return D+noise(P,60/u,seed)*.0016*u+noise(P,17/u,seed+1)*.004*u
     def legf(P):
         D=np.full(len(P),9.,'f4')
         for k in'LR':
-            t,n,f=G('th'+k),G('sn'+k),G('ft'+k); D=np.minimum(D,sm(cap(P,t,n,.062*u,.046*u),cap(P,n,f+[0,.02,0],.046*u,.036*u),.02))
+            t,n,f=G('th'+k),G('sn'+k),G('ft'+k); D=np.minimum(D,sm(cap(P,t,n,.054*u,.044*u),cap(P,n,f+[0,.02,0],.044*u,.036*u),.02))
         return D+noise(P,60/u,seed)*.0014
     def bootf(P):
         D=np.full(len(P),9.,'f4')
@@ -157,36 +158,60 @@ def person(K,name,J,h=1.0,coat='navy',scarf='redwool',hat=None,hair='hair',skirt
     def headf(P):
         D=ell(P,hc,(hr*.90,hr*1.02,hr*.95)); D=sm(D,ell(P,hc+[0,-hr*.45,hr*.18],(hr*.66,hr*.5,hr*.62)),hr*.35)
         for s in(1,-1):
-            D=sm(D,ell(P,hc+[s*hr*.44,-hr*.26,hr*.66],(hr*.27,hr*.22,hr*.18)),hr*.22); D=sm(D,ell(P,hc+[s*hr*.90,-hr*.08,-hr*.02],(hr*.13,hr*.24,hr*.17)),hr*.06); D=sub(D,np.linalg.norm(P-(hc+np.array([s*hr*.36,hr*.02,hr*.92],'f4')),axis=1)-hr*.17,hr*.13); D=sm(D,cap(P,hc+[s*hr*.20,hr*.27,hr*.90],hc+[s*hr*.54,hr*.24,hr*.76],hr*.055),hr*.10)
-        D=sm(D,cap(P,hc+[0,hr*.02,hr*.90],hc+[0,-hr*.20,hr*1.07],hr*.075,hr*.125),hr*.10)
-        for k in'LR': w=G('ha'+k); d=w-G('fa'+k); d/=np.linalg.norm(d); D=np.minimum(D,hand(P,w-d*.01,d,-1 if k=='L' else 1,.80*u,.45))
+            D=sm(D,ell(P,hc+[s*hr*.44,-hr*.26,hr*.66],(hr*.27,hr*.22,hr*.18)),hr*.22); D=sm(D,ell(P,hc+[s*hr*.90,-hr*.08,-hr*.02],(hr*.13,hr*.24,hr*.17)),hr*.06); D=sub(D,np.linalg.norm(P-(hc+np.array([s*hr*.36,hr*.02,hr*.94],'f4')),axis=1)-hr*.15,hr*.10); D=sm(D,cap(P,hc+[s*hr*.20,hr*.27,hr*.90],hc+[s*hr*.54,hr*.24,hr*.76],hr*.055),hr*.10)
+        D=sm(D,cap(P,hc+[0,hr*.02,hr*.90],hc+[0,-hr*.17,hr*1.05],hr*.06,hr*(.115 if not kid else .10)),hr*.09); D=sub(D,cap(P,hc+[-hr*.2,-hr*.50,hr*.96],hc+[hr*.2,-hr*.50,hr*.96],hr*.03),hr*.05)
+        for k in('LR' if not kid else ''): w=G('ha'+k); d=w-G('fa'+k); d/=np.linalg.norm(d); D=np.minimum(D,hand(P,w-d*.01,d,-1 if k=='L' else 1,.80*u,.45))
         return D+noise(P,90,seed)*.0009
-    def eyef(P): return np.minimum(*[np.linalg.norm(P-(hc+np.array([s*hr*.36,hr*.015,hr*.80],'f4')),axis=1)-hr*.135 for s in(1,-1)])
+    def mittf(P):
+        D=np.full(len(P),9.,'f4')
+        for k in'LR': w=G('ha'+k); d=w-G('fa'+k); d/=np.linalg.norm(d); sd=1 if k=='L' else -1; D=np.minimum(D,sm(cap(P,w-d*.02*u,w+d*.085*u,.040*u,.050*u),cap(P,w+d*.02*u,w+d*.06*u+np.array([-sd*.01*u,0,.055*u],'f4'),.020*u,.024*u),.018*u)); D=np.minimum(D,cap(P,w-d*.035*u,w-d*.012*u,.052*u,.052*u))
+        return D+noise(P,70,seed)*.0012
+    def browf(P):
+        D=np.full(len(P),9.,'f4')
+        for s in(1,-1): D=np.minimum(D,cap(P,hc+[s*hr*.19,hr*(.30 if kid else .26),hr*.985],hc+[s*hr*.52,hr*(.27 if kid else .21),hr*.83],hr*.036,hr*.026))
+        m=[hc+np.array([hr*x,-hr*.49-hr*.05*(1-(x/.2)**2)+hr*.02,hr*(.985-.35*x*x)]) for x in np.linspace(-.2,.2,5)]
+        for a,b in zip(m[:-1],m[1:]): D=np.minimum(D,cap(P,a,b,hr*.022))
+        return D
+    def toggf(P):
+        D=np.full(len(P),9.,'f4')
+        for i in range(3 if kid else 4): y=ch+(.02-i*.095)*u; z=(.118 if i<2 else .124)*u*bulk; D=np.minimum(D,cap(P,(-.022*u,y,z),(.022*u,y,z),.0105*u) if kid else np.linalg.norm(P-np.array([.0,y,z],'f4'),axis=1)-.0135*u)
+        return D
+    def eyef(P): return np.minimum(*[np.linalg.norm(P-(hc+np.array([s*hr*.36,hr*.015,hr*.835],'f4')),axis=1)-hr*(.155 if kid else .125) for s in(1,-1)])
     def scarff(P):
         D=torus(P,(0,nk+.004*u,.008),.070*u,.036*u,1,(1,.98)); D=sm(D,torus(P,(0,nk+.050*u,.014),.068*u,.032*u,1,(1,1.05)),.012*u); D=np.minimum(D,rbox(P,(.055*u,nk-.17*u,.128*u),(.040*u,.17*u,.014*u),.012*u)); return D+.0030*u*np.sin(P[:,1]*(230/u))*(1-np.clip(np.abs(P[:,1]-nk)/.1,0,1))+noise(P,60/u,seed)*.002
     def hairf(P):
         D=ell(P,hc+[0,hr*.16,-hr*.12],(hr*1.0,hr*1.0,hr*1.0)); D=np.maximum(D,-(P[:,1]-(hc[1]-hr*.05)+(P[:,2]-hc[2])*-.95+ .0)); 
+        if hat is not None and hat[0]=='knit':
+            D=np.maximum(D,(P[:,2]-hc[2])+hr*.12); D=np.maximum(D,(hc[1]-hr*.62)-P[:,1])
+            for x in(-.46,-.24,.0,.22,.45): D=np.minimum(D,cap(P,hc+[hr*x,hr*.50,hr*(.98-.5*x*x)],hc+[hr*(x*1.12+.05),hr*(.30-.10*abs(x)),hr*(1.02-.62*x*x)],hr*.095,hr*.045))
         if hat is None or skirt: D=sm(D,ell(P,hc+[0,hr*.35,-hr*.95],(hr*.42,hr*.42,hr*.40)),hr*.1)
         return D+.004*np.sin(P[:,0]*150+P[:,2]*60)*hr/.12+noise(P,50,seed)*.002
     def hatf(P):
-        if hat[0]=='knit': D=ell(P,hc+[0,hr*.42,-hr*.08],(hr*1.05,hr*.98,hr*1.06)); D=np.maximum(D,hc[1]+hr*.30-P[:,1]-(P[:,2]-hc[2])*-.12); D=sm(D,torus(P,hc+[0,hr*.36,-hr*.03],hr*.98,hr*.13,1,(1,1.02)),hr*.05); D=np.minimum(D,np.linalg.norm(P-(hc+np.array([0,hr*1.52,-hr*.1],'f4')),axis=1)-hr*.24); return D+.0026*np.sin(np.arctan2(P[:,0],P[:,2])*26)+noise(P,70,seed)*.002
+        if hat[0]=='knit': th=.16; c_,s_=math.cos(th),math.sin(th); L_=P-hc.astype('f4'); P2=np.stack([L_[:,0],L_[:,1]*c_+L_[:,2]*s_*-1,L_[:,1]*s_+L_[:,2]*c_],1); D=ell(P2,(0,hr*.40,-hr*.02),(hr*1.13,hr*1.04,hr*1.13)); D=np.maximum(D,hr*.36-P2[:,1]); D=sm(D,torus(P2,(0,hr*.40,-hr*.02),hr*1.02,hr*.165,1,(1,1)),hr*.05); D=np.minimum(D,np.linalg.norm(P2-np.array([hr*.05,hr*1.62,-hr*.12],'f4'),axis=1)-hr*.33+noise(P,95,seed)*.006); return D+noise(P,60,seed)*.002
         if hat[0]=='cap': D=ell(P,hc+[0,hr*.72,-hr*.02],(hr*1.12,hr*.36,hr*1.18)); D=sm(D,ell(P,hc+[0,hr*.56,hr*.92],(hr*.62,hr*.07,hr*.42)),hr*.08); return D+noise(P,60,seed)*.002
         D=np.maximum(ell(P,hc+[0,hr*.10,-hr*.10],(hr*1.12,hr*1.16,hr*1.12)),-(ell(P,hc+[0,-hr*.12,hr*.62],(hr*.72,hr*.86,hr*.80)))); D=sm(D,cap(P,hc+[0,-hr*.9,-hr*.2],(0,nk-.02,-.03),hr*.62,hr*.8),hr*.25); return D+.003*np.sin(P[:,1]*60+P[:,0]*30)
-    lo=(-(sh+.55*h),-.02,-.36*h);hi=(sh+.55*h,nk+hr*3.2,.40*h); L=[(coatf,coat,5200),(legf,'grey' if coat!='grey' else 'navy',900),(bootf,'glovel',900),(headf,'felt',4200),(eyef,'bead',300),(scarff,scarf,1600)]
+    lo=(-(sh+.55*h),-.02,-.36*h);hi=(sh+.55*h,nk+hr*3.2,.40*h); L=[(coatf,coat,5200),(legf,'trouser',900),(bootf,'glovel',900),(headf,'felt',4200),(eyef,'bead',360),(scarff,scarf,1700),(browf,'hair' if hair=='hair' else 'trouser',420),(toggf,'leatherc',260)]
+    if kid: L.append((mittf,'redwool',900))
     if hair: L.append((hairf,hair,1300))
     if hat: L.append((hatf,hat[1],1500))
-    S_=segs(J); 
+    S_=segs(J); FN=[q[0] for q in L]
+    def ao(V_,N):
+        o=np.zeros(len(V_))
+        for d in(.015,.04,.09): P=(V_+N*d*u).astype('f4'); o+=np.clip(np.min([q(P) for q in FN],0)/(d*u),0,1)/3
+        return o
     for f,m,t in L:
         fine=res*.62 if m in('felt','bead') else res; a,b=(lo,hi)
-        if m=='bead': a,b=(hc-hr*1.2).tolist(),(hc+hr*1.2).tolist()
-        V_,F,N=mesh(f,a,b,fine if m!='bead' else hr*.03,t,1); w=weights(V_,S_,.03*u); w=fixw(V_,w)
-        if m in('bead',) or (hair and m==hair) or (hat and m==hat[1] and f is hatf): w[:]=0; w[:,ORDER.index('head')]=1
+        if m=='bead' or f is browf: a,b=(hc-hr*1.2).tolist(),(hc+hr*1.2).tolist()
+        V_,F,N=mesh(f,a,b,fine if m!='bead' and f is not browf else hr*.03 if m=='bead' else hr*.02,t,1); w=weights(V_,S_,.03*u); w=fixw(V_,w)
+        if m in('bead',) or f is browf or f is hairf or f is hatf: w[:]=0; w[:,ORDER.index('head')]=1
         if f is headf: k=V_[:,1]>nk; w[k]=0; w[k,ORDER.index('head')]=1
         if f is scarff: w[:]=0; w[:,ORDER.index('neck')]=1; k=V_[:,1]<nk-.05*u; w[k]=0; w[k,ORDER.index('chest')]=1
         if f is coatf:
             y=V_[:,1]; kk=(y<hip-.02*u)&(np.abs(V_[:,0])<sh+.05); 
             if skirt: w[kk]=0; w[kk,0]=1
-        K.add(name,V_,F,N,m,skin=w)
+        uv=np.stack([ao(V_,N),np.zeros(len(V_))],1)
+        if f is headf: uv[:,1]=np.clip(sum(np.exp(-(np.linalg.norm(V_-(hc+np.array([s*hr*.50,-hr*.24,hr*.74],'f4')),axis=1)/(hr*.26))**2) for s in(1,-1))+np.exp(-(np.linalg.norm(V_-(hc+np.array([0,-hr*.17,hr*1.1],'f4')),axis=1)/(hr*.17))**2)*.8,0,1)
+        K.add(name,V_,F,N,m,uv=uv,skin=w)
     K.skel(name,skel(J))
 def tubes(parts): return parts
 if __name__=='__main__':
@@ -228,7 +253,7 @@ if __name__=='__main__':
             f=lambda P:sm(cap(P,(0,0,0),(0,-1*.5,0),ra,rb),ell(P,(0,0,0),(ra*1.3,)*3),.01)+noise(P,40,3)*.002; V_,F,N=mesh(f,(-.06,-.56,-.06),(.06,.06,.06),.007,260); V_=V_*[1,2,1]; K.add(nm,V_,F,N,'palewax')
         K.save('foes.bin')
     if which=='people':
-        Jt=biped(hip=.50,chest=.70,neck=.835,sh=.115,ua=.18,fa=.165,th=.225,sn=.215,hw=.06,arm=math.radians(24)); person(K,'teo',Jt,.62,'navy','redwool',('knit','ochre'),'hair',False,.122,3,.0085)
+        Jt=biped(hip=.50,chest=.70,neck=.835,sh=.115,ua=.18,fa=.165,th=.225,sn=.215,hw=.06,arm=math.radians(24)); person(K,'teo',Jt,.62,'navy','redwool',('knit','ochre'),'hair',False,.128,3,.0085,bulk=1.12,kid=True)
         Ja=biped(hip=.86,chest=1.20,neck=1.385,sh=.165,ua=.285,fa=.265,th=.40,sn=.405,hw=.08,arm=math.radians(20))
         person(K,'mother',Ja,1.0,'moss','ochre',None,'hair',True,.118,5,.012); person(K,'elder',Ja,1.0,'grey','navy',('shawl','redwool'),'linenh',True,.116,7,.012); person(K,'man',Ja,1.0,'leatherc','grey',('cap','navy'),'hair',False,.118,9,.012,bulk=1.12)
         K.save('people.bin')
