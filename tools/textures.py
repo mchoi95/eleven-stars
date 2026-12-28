@@ -36,7 +36,8 @@ M={
  'turf':('leafy_grass',2.2,(.75,.95,.6),0,1,1024,{}),
 }
 FLAT={ # untextured, shaded entirely in code
- 'candle':dict(color=[.86,.74,.52],rough=.42,wax=1), 'tallow':dict(color=[.88,.74,.48],rough=.25,wax=1), 'blackwax':dict(color=[.018,.016,.018],rough=.24,wax=2),
+ 'candle':dict(color=[.86,.74,.52],rough=.42,wax=1), 'tallow':dict(color=[.88,.74,.48],rough=.25,wax=1), 'blackwax':dict(color=[.022,.018,.019],rough=.20,wax=2),
+ 'brassp':dict(color=[.78,.52,.20],rough=.30,metal=1), 'steel':dict(color=[.30,.30,.32],rough=.34,metal=1), 'copperp':dict(color=[.72,.33,.18],rough=.30,metal=1), 'bronze':dict(color=[.36,.27,.15],rough=.42,metal=1), 'felt':dict(color=[.60,.40,.29],rough=.95,wax=3), 'bead':dict(color=[.008,.007,.008],rough=.08), 'redwool':dict(color=[.36,.045,.03],rough=1), 'navy':dict(color=[.045,.06,.11],rough=1), 'palewax':dict(color=[.66,.55,.40],rough=.30,wax=2), 'linenh':dict(color=[.62,.60,.56],rough=.7), 'leatherc':dict(color=[.20,.11,.055],rough=.8), 'moss':dict(color=[.10,.12,.055],rough=1), 'grey':dict(color=[.42,.40,.38],rough=1), 'ochre':dict(color=[.42,.24,.06],rough=1), 'glovel':dict(color=[.16,.085,.045],rough=.62), 'vial':dict(color=[.05,.05,.05],rough=.05,special='vial'),
  'water':dict(color=[.01,.012,.015],rough=.02,special='water'), 'mirror':dict(color=[.7,.7,.7],rough=.05,metal=1,special='mirror'), 'glass':dict(color=[.5,.6,.55],rough=.05,special='glass'),
  'ember':dict(color=[.02,.01,.005],rough=1,emit=[1,.32,.06],emitBake=6), 'glow':dict(color=[.2,.12,.05],rough=1,emit=[1,.62,.26],emitBake=3), 'black':dict(color=[.006,.006,.007],rough=.9),
  'skin':dict(color=[.42,.26,.19],rough=.55,wax=3), 'hair':dict(color=[.05,.035,.03],rough=.5), 'canvas':dict(color=[.5,.45,.38],rough=.95,special='canvas'), 'print':dict(color=[.5,.5,.5],rough=.9,special='print'),
@@ -48,6 +49,8 @@ def load(n,m,s,crop=False):
     return np.asarray(im.resize((s,s),Image.LANCZOS),'f4')/255
 def tile_noise(s,seed,sc):
     r=np.random.default_rng(seed).normal(size=(s,s)); r=gaussian_filter(r,sc,mode='wrap'); return (r-r.min())/(r.max()-r.min())
+if __name__=='__main__' and 'flat' in sys.argv:
+    js=json.load(open(ROOT+'/src/materials.json')); js.update({k:dict(avg=d['color'],scale=1,**d) for k,d in FLAT.items()}); json.dump(js,open(ROOT+'/src/materials.json','w'),indent=0); print('flat ok'); sys.exit()
 if __name__=='__main__':
     only=sys.argv[1:]; js={}
     for k,(n,sc,tint,metal,rm,sz,x) in M.items():

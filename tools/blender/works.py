@@ -131,7 +131,10 @@ def sconce(p,n):
     r.add([lathe([(0,-.02),(.11,-.02),(.13,0),(.10,.03),(0,.04)],12,'brass').xf(roty(math.pi/2*n[0]),q),tube([q,q+n*.2+[0,0,-.14],q+n*.40+[0,0,-.08],e+[0,0,.02]],.02,6,'brass'),lathe([(0,0),(.05,.0),(.10,.05),(.11,.09),(.095,.09),(.05,.03),(0,.03)],12,'brass').xf(None,e)])
     r.add(candle(.26,.036,seed=int(abs(q[1]*7))),t=e+[0,0,.03]); r.flame(e+[0,0,.31],1.25,26); lamps.append(list(e+[0,0,.35]))
 for y in np.arange(4.4,L-1,4.4): sconce((-W+.36,y,2.75),(1,0,0))
-r.mark('lamps',lamps)
+r.mark('lamps',lamps); lamps=[]
+for y in(4.4,8.8,17.6,26.4,35.2): sconce((W-.42,y,2.9),(-1,0,0))
+r.mark('lampsR',lamps)
+for y in(6.6,13.2,22,30.8): r.light((W-1.6,y,.35),26,(1,.60,.28),.25)
 # ---- work clutter
 def table(c,l=2.4,ang=0):
     R=rotz(ang); ps=[box((0,0,.86),(l,.85,.08),'planks',.015),box((0,.3,.35),(l-.3,.06,.12),'planks',.01)]+[box((sx*(l/2-.12),sy*.32,.41),(.1,.1,.82),'planks',.012) for sx in(-1,1) for sy in(-1,1)]

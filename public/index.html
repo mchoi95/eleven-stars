@@ -1,1 +1,40 @@
-<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#000;overflow:hidden}canvas{width:100vw;height:100vh;display:block}</style><canvas id=c></canvas><script type=module src=game.js></script>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Eleven Stars</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="description" content="A short first-person story about a city lit by candles, and what comes in through the holes.">
+<meta name="theme-color" content="#0b0806">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Eleven Stars"><meta property="og:description" content="A short first-person story about a city lit by candles, and what comes in through the holes."><meta property="og:image" content="share.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/font/goudy.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="c" aria-label="Eleven Stars, a first-person game"></canvas>
+<div id="hud" hidden>
+  <div id="cross"><i></i></div><div id="hitm"></div><div id="chg"></div>
+  <div id="ammo"></div>
+  <div id="hurt"></div>
+  <div id="prompt"></div>
+</div>
+<div id="hint"></div>
+<div id="sub" aria-live="polite"></div>
+<div id="touch" hidden>
+  <div id="stick"><b id="nub"></b></div>
+  <button id="tpause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="tfire" aria-label="Fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button id="tdash" aria-label="Dash"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M12 6l6 6-6 6"/></svg></button>
+  <button id="tswap" aria-label="Change tool"><svg viewBox="0 0 24 24"><path d="M4 9h13l-4-4M20 15H7l4 4"/></svg></button>
+  <button id="tuse" aria-label="Use"></button>
+</div>
+<div id="title"><h1 id="word" aria-label="Eleven Stars"></h1><nav id="menu"></nav><p id="foot"></p></div>
+<div id="panel" hidden></div>
+<div id="turn"><p>Turn your phone sideways</p></div>
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="game.js"></script>
+</body>
+</html>

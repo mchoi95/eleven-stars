@@ -1,3 +1,4 @@
 node_modules
 public/game.js
 .DS_Store
+__pycache__
