@@ -4,7 +4,7 @@ import { U, raycast, SURF } from '../engine/world.js'
 import { NB } from '../engine/shaders.js'
 // Daylight. Every hole is a thin tunnel through thick iron, so the light comes back along the line of the shot.
 export const DAY = new THREE.Color(1, .94, .82)
-const HOLES = { rivet: { r: .055, k: .046, I: 26 }, pepper: { r: .03, k: .036, I: 20 }, sky: { r: .24, k: .05, I: 34 }, star: { r: .16, k: .012, I: 24 } }
+const HOLES = { rivet: { r: .055, k: .046, I: 26 }, pepper: { r: .03, k: .036, I: 15 }, sky: { r: .24, k: .05, I: 34 }, star: { r: .16, k: .012, I: 24 } }
 const a = V(), b = V(), c = V()
 export function addHole(p, n, d, kind = 'rivet', o = {}) {
   const H = HOLES[kind]; const h = { o: p.clone().addScaledVector(n, .02), n: n.clone(), d: d.clone().normalize(), r: H.r, k: H.k, I0: H.I * (o.dim || 1), I: 0, c: (o.c || DAY).clone(), t: 0, L: 0, base: 0, plug: 0, dead: false, kind, keep: !!o.keep, spin: rnd(6), moths: 0, bounce: .11, offY: 0, flare: o.quiet ? 0 : 1, kid: null, voice: false }
@@ -16,7 +16,7 @@ export function addHole(p, n, d, kind = 'rivet', o = {}) {
 export function trace(h) {
   a.copy(h.o).addScaledVector(h.d, .12); const e = raycast(G.room.shot, a, h.d, 90); h.base = e ? e.t + .12 : 90; h.end = e; h.bounce = e ? (e.s === SURF.water ? .05 : e.s === SURF.mirror ? .02 : .11) : 0
   if (h.kid) { h.kid.dead = true; h.kid.I0 = 0; h.kid = null }
-  if (e && (e.s === SURF.mirror) && !h.parent2) { const r = h.d.clone().reflect(e.n); const k = { o: e.p.clone().addScaledVector(e.n, .02), n: e.n, d: r, r: h.r + h.k * h.base, k: h.k, I0: h.I0 * .85, I: 0, c: h.c.clone(), t: 0, L: 0, base: 0, dead: false, parent: h, parent2: !!h.parent, spin: 0, keep: true, kind: 'mirror', bounce: .11, flare: 0, plug: 0 }; h.kid = k; trace(k); G.holes.push(k); G.onmirror?.(k) }
+  if (e && (e.s === SURF.mirror) && !h.parent2) { const r = h.d.clone().reflect(e.n); const k = { o: e.p.clone().addScaledVector(e.n, .02), n: e.n, d: r, r: h.r + h.k * h.base, k: h.k, I0: h.I0 * .6, I: 0, c: h.c.clone(), t: 0, L: 0, base: 0, dead: false, parent: h, parent2: !!h.parent, spin: 0, keep: true, kind: 'mirror', bounce: .11, flare: 0, plug: 0 }; h.kid = k; trace(k); G.holes.push(k); G.onmirror?.(k) }
 }
 export function closeHole(h, T = .35) { if (h.dead) return; h.dead = true; h.fade = T; if (h.kid) closeHole(h.kid, T) }
 export const live = h => !h.dead && h.I > h.I0 * .25

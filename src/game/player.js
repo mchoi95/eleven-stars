@@ -35,7 +35,7 @@ export class Player {
     this.vel.y -= 18 * dt; if (this.vel.y < -22) this.vel.y = -22; const n = Math.ceil(Math.max(1, this.vel.length() * dt / .15)); this.ground = false
     if (G.room?.move && !this.noclip) for (let i = 0; i < n; i++) { this.pos.addScaledVector(this.vel, dt / n); if (capsule(G.room.move, this.pos, this.r, this.h)) { this.ground = true; if (this.vel.y < 0) { if (this.vel.y < -6) { G.au?.play('land', .5); this.rcv.x -= 1.5 } this.vel.y = -1 } } }
     // footsteps
-    const hs = Math.hypot(this.vel.x, this.vel.z); if (this.ground && hs > .6 && this.dashT <= 0) { this.stepD += hs * dt; this.bob += hs * dt * 1.9; if (this.stepD > 2.15) { this.stepD = 0; const f = this.wade ? 6 : this.surfUnder(); G.au?.play('step_' + SN[f], .34, { rate: rnd(.92, 1.08) }) } }
+    const hs = Math.hypot(this.vel.x, this.vel.z); if (this.ground && hs > .6 && this.dashT <= 0) { this.stepD += hs * dt; this.bob += hs * dt * 1.9; if (this.stepD > 2.15) { this.stepD = 0; const f = this.wade ? 6 : this.surfUnder(); if (this.wade) G.ripple(this.pos.x, this.pos.z, 1); G.au?.play('step_' + SN[f], .34, { rate: rnd(.92, 1.08) }) } }
     // daylight: heals, reloads
     let lit = 0; for (const h of G.holes) { if (!live(h)) continue; A.copy(this.pos).sub(h.o); A.y += 1.0; for (const y of [-.6, .1, .7]) { B.copy(A); B.y += y; const t = B.dot(h.d); if (t < 0 || t > h.L + .4) continue; if (B.addScaledVector(h.d, -t).length() < h.r + h.k * t + this.r) lit = Math.max(lit, h.kind === 'pepper' ? .6 : 1) } } if (G.day) lit = 1; if (lit && !this.wasLit) { G.au?.play('lit', .4); G.onlit?.() } this.wasLit = lit > 0; this.lit = damp(this.lit, lit, 9, dt)
     if (this.hp > 0) { if (lit) this.hp = Math.min(100, this.hp + dt * 26); else if (this.hurtT > 5) this.hp = Math.min(100, this.hp + dt * (7 + G.help * 8)) }
@@ -69,8 +69,9 @@ export class Player {
       if (!h) return st || 'miss'; const fx = G.fx; if (G.onhit?.(h, d, g)) return 'soft'
       if (h.s === SURF.cloth) { fx.puff(h.p, h.n, [.3, .24, .2], .12, 2); G.au?.at('cloth', h.p, .5); G.oncloth?.(h, d); from = h.p.clone().addScaledVector(d, .06); continue }
       if (h.s === SURF.shell) { if (canHole) { let kind = g.hole; const hh = addHole(h.p, h.n, d.clone().negate(), kind); G.au?.at(kind === 'sky' ? 'hole_big' : 'hole', h.p, kind === 'pepper' ? .45 : .9, { rate: rnd(.95, 1.06) }); if (kind !== 'pepper') G.au?.play('day', kind === 'sky' ? .55 : .3); G.onhole?.(hh); return 'hole' } fx.spk.burst(h.p, h.n, 4, 4, [1, .8, .5]); return 'miss' }
-      if (h.s === SURF.water) { fx.puff(h.p, V(0, 1, 0), [.4, .42, .45], .15, 4); G.au?.at('splash', h.p, .5); return 'miss' }
-      if (h.s === SURF.mirror || h.s === SURF.glass) { fx.spk.burst(h.p, h.n, 8, 5, [.8, .9, 1]); G.au?.at('glass', h.p, .6); return 'miss' }
+      if (h.s === SURF.water) { fx.puff(h.p, V(0, 1, 0), [.4, .42, .45], .15, 4); G.au?.at('splash', h.p, .5); G.ripple(h.p.x, h.p.z, 2); return 'miss' }
+      if (h.s === SURF.mirror) { fx.spk.burst(h.p, h.n, 5, 4, [.8, .9, 1]); G.au?.at('glass', h.p, .35, { rate: 1.3 }); d = d.clone().reflect(h.n); from = h.p.clone().addScaledVector(h.n, .03); st = 'miss'; continue }
+      if (h.s === SURF.glass) { fx.spk.burst(h.p, h.n, 8, 5, [.8, .9, 1]); G.au?.at('glass', h.p, .6); return 'miss' }
       fx.decal(h.p, h.n, h.s === SURF.metal ? .035 : .06); if (h.s === SURF.metal) { fx.spk.burst(h.p, h.n, 9, 6, [1, .8, .5], .8, .4); G.au?.at('tink', h.p, .5) } else { fx.puff(h.p, h.n, h.s === SURF.wood ? [.22, .16, .11] : [.3, .27, .24], .16, 3); fx.spk.burst(h.p, h.n, 3, 4, [1, .7, .4], .8, .3); G.au?.at(h.s === SURF.wood ? 'wood' : 'chip', h.p, .6, { rate: rnd(.9, 1.1) }) } U.uKick.value.set(h.p.x, h.p.y, h.p.z, .22); return 'miss' }
     return 'miss'
   }

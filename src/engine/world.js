@@ -16,8 +16,9 @@ export const U = {
   uSkyU: { value: new THREE.Color(0, 0, 0) }, uSkyD: { value: new THREE.Color(0, 0, 0) }, uSun: { value: new THREE.Vector4(0, 1, 0, 0) }, uSunC: { value: new THREE.Color(0, 0, 0) },
   probeA: { value: t3() }, probeD: { value: t3() }, probeLo: { value: new THREE.Vector3() }, probeHi: { value: new THREE.Vector3(1, 1, 1) },
   tEnv: { value: null }, envLo: { value: new THREE.Vector3(-50, -50, -50) }, envHi: { value: new THREE.Vector3(50, 50, 50) }, envC: { value: new THREE.Vector3() }, uEnv: { value: 1 },
+  uRip: { value: V4(12) }, tRefl: { value: null }, uReflM: { value: new THREE.Matrix4() },
   uKick: { value: new THREE.Vector4(0, 0, 0, 0) }, uGunProj: { value: new THREE.Matrix4() }, uTime2: { value: 0 },
-  tProj: { value: px(0, 0, 0) }, uProjO: { value: new THREE.Vector4() }, uProjD: { value: new THREE.Vector3(0, 0, 1) }, uProjK: { value: .4 }, uProjF: { value: 0 },
+  tProj: { value: px(0, 0, 0) }, uProjO: { value: new THREE.Vector4() }, uProjD: { value: new THREE.Vector3(0, 0, 1) }, uProjK: { value: .4 }, uProjF: { value: 0 }, uProjP: { value: new THREE.Vector4(0, -99, 0, 0) },
 }
 const TL = new THREE.TextureLoader(), TC = {}
 export const pending = new Set()
@@ -59,13 +60,13 @@ export async function loadRoom(name, opt = {}) {
   const [{ head, A }, lm] = await Promise.all([loadPack('assets/rooms/' + name + '.bin'), opt.nolm ? null : new Promise(r => TL.load('assets/rooms/' + name + '.webp', r, undefined, () => r(null)))])
   const g = new THREE.Group(); g.name = name; const room = { name, group: g, marks: {}, flames: [], inst: {}, head, meshes: [] }
   if (lm) { lm.flipY = true; lm.generateMipmaps = false; lm.minFilter = THREE.LinearFilter; lm.needsUpdate = true }
-  const cache = {}, mk = (m, k) => cache[m + k] ||= material(m, k, { lm, ...(opt.mat?.(m, k) || {}) })
+  const cache = {}, mk = (m, k) => { const o = opt.mat?.(m, k) || {}; return cache[m + k] ||= material(m, k, { lm, ...o, defines: { ...opt.defs, ...o.defines } }) }
   for (const r of head.meshes) { const me = new THREE.Mesh(geometry(r, A), opt.special?.(r.mat, room) || mk(r.mat, r.kind === 'none' ? 'probe' : r.kind)); me.matrixAutoUpdate = false; me.frustumCulled = false; me.name = r.mat; g.add(me); room.meshes.push(me) }
   const M = new THREE.Matrix4(), C = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1), Ci = C.clone().invert()
   for (const it of head.inst) {
     const f = A(Float32Array, it.m), list = []
     for (let i = 0; i < it.count; i++) { M.set(...f.subarray(i * 12, i * 12 + 12), 0, 0, 0, 1); list.push(C.clone().multiply(M).multiply(Ci)) }
-    const ms = it.geo.map(r => { const mat = material(r.mat, 'probe', { defines: opt.sway?.includes(it.name) ? { SWAY: 1 } : {} }); const im = new THREE.InstancedMesh(geometry(r, A), mat, it.count); list.forEach((q, i) => im.setMatrixAt(i, q)); im.frustumCulled = false; im.name = it.name; g.add(im); return im })
+    const ms = it.geo.map(r => { const oo = opt.mat?.(r.mat, 'probe') || {}, mat = material(r.mat, 'probe', { ...oo, defines: { ...opt.defs, ...oo.defines, ...(opt.sway?.includes(it.name) ? { SWAY: 1 } : opt.inst?.[it.name] || {}) } }); const im = new THREE.InstancedMesh(geometry(r, A), mat, it.count); list.forEach((q, i) => im.setMatrixAt(i, q)); im.frustumCulled = false; im.name = it.name; g.add(im); return im })
     room.inst[it.name] = { meshes: ms, base: list }
   }
   for (const [k, v] of Object.entries(head.marks)) room.marks[k] = Array.isArray(v[0]) ? v.map(toWorld) : toWorld(v)

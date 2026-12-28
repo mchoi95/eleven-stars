@@ -76,7 +76,9 @@ def frames(path,closed=False,up=(0,0,1)):
     T/=np.linalg.norm(T,axis=1,keepdims=True)+1e-12; up=np.asarray(up,float)
     N=np.cross(T,up); bad=np.linalg.norm(N,axis=1)<1e-3
     if bad.any(): N[bad]=np.cross(T[bad],[1,0,0])
-    N/=np.linalg.norm(N,axis=1,keepdims=True); B=np.cross(N,T); return P,T,N,B
+    l=np.linalg.norm(N,axis=1); bad=l<1e-5
+    if bad.any(): N[bad]=N[~bad][0] if (~bad).any() else np.cross(T[0],[1.,.3,0]); N-=T*(N*T).sum(1,keepdims=True); l=np.linalg.norm(N,axis=1)
+    N/=np.maximum(l,1e-9)[:,None]; B=np.cross(N,T); return P,T,N,B
 def sweep(prof,path,closed=False,mat='wood',smooth=False,light='lm',up=(0,0,1),profclosed=True,scale=None,miter=True):
     """prof: 2D points (side, up) swept along a 3D path."""
     P,T,N,B=frames(path,closed,up); prof=np.asarray(prof,float); m=len(prof); n=len(P)
@@ -423,3 +425,44 @@ def _oidn(a):
     lib.oidnCommitFilter(f); lib.oidnExecuteFilter(f); e=C.c_char_p(); c=lib.oidnGetDeviceError(d,C.byref(e))
     if c: raise RuntimeError(e.value)
     return o
+
+# ---------- lettering: chalk and paint strokes ----------
+_ST={'A':[[(0,0),(.5,1),(1,0)],[(.2,.4),(.8,.4)]],'B':[[(0,0),(0,1),(.7,1),(.85,.78),(.7,.54),(0,.54)],[(.7,.54),(.95,.28),(.75,0),(0,0)]],'C':[[(.95,.85),(.6,1),(.2,.9),(0,.5),(.2,.1),(.6,0),(.95,.15)]],'D':[[(0,0),(0,1),(.6,.95),(.95,.5),(.6,.05),(0,0)]],'E':[[(.9,1),(0,1),(0,0),(.9,0)],[(0,.52),(.7,.52)]],'F':[[(.9,1),(0,1),(0,0)],[(0,.52),(.7,.52)]],'G':[[(.95,.85),(.6,1),(.2,.9),(0,.5),(.2,.1),(.6,0),(.95,.15),(.95,.45),(.6,.45)]],'H':[[(0,0),(0,1)],[(.9,0),(.9,1)],[(0,.5),(.9,.5)]],'I':[[(.15,0),(.15,1)]],'K':[[(0,0),(0,1)],[(.9,1),(0,.45),(.9,0)]],'L':[[(0,1),(0,0),(.8,0)]],'M':[[(0,0),(.08,1),(.55,.3),(1.02,1),(1.1,0)]],'N':[[(0,0),(0,1),(.9,0),(.9,1)]],'O':[[(.5,1),(.1,.8),(0,.5),(.1,.2),(.5,0),(.9,.2),(1,.5),(.9,.8),(.5,1)]],'P':[[(0,0),(0,1),(.7,1),(.9,.75),(.7,.48),(0,.48)]],'R':[[(0,0),(0,1),(.7,1),(.9,.75),(.7,.5),(0,.5)],[(.4,.5),(.95,0)]],'S':[[(.9,.88),(.5,1),(.1,.82),(.2,.58),(.8,.42),(.92,.18),(.5,0),(.05,.12)]],'T':[[(0,1),(1,1)],[(.5,1),(.5,0)]],'U':[[(0,1),(0,.25),(.3,0),(.65,0),(.92,.25),(.92,1)]],'V':[[(0,1),(.5,0),(1,1)]],'W':[[(0,1),(.25,0),(.55,.7),(.85,0),(1.1,1)]],'Y':[[(0,1),(.5,.5),(1,1)],[(.5,.5),(.5,0)]],'-':[[(.1,.45),(.7,.45)]],'.':[[(.1,.0),(.16,.05)]],',':[[(.12,.05),(.02,-.15)]],"'":[[(.1,1),(.05,.8)]]}
+def text(s,h=.2,mat='linen',w=.10,seed=1,wob=.03,light='vc'):
+    """hand-drawn capitals in the x-z plane, facing -y, origin at the left of the baseline"""
+    g=rng(seed); x=0; out=[]
+    for ch in s:
+        if ch==' ': x+=h*.55; continue
+        L=_ST[ch]; wd=max(p[0] for q in L for p in q)
+        for q in L:
+            pts=[np.array([x+p[0]*h*.62+g.normal()*wob*h,0,p[1]*h+g.normal()*wob*h]) for p in q]
+            for a,b in zip(pts[:-1],pts[1:]):
+                d=b-a; ln=np.linalg.norm(d)+1e-6; n=np.array([-d[2],0,d[0]])/ln*h*w*.5; e=d/ln*h*w*.35; out.append(Part([a-n-e,b-n+e,b+n+e,a+n-e],[(0,1,2,3)],None,mat,False,light))
+        x+=wd*h*.62+h*.26
+    return merge(out),x
+def star(R=.3,r=.13,n=5,d=.04,mat='gilt',light='vc'):
+    a=np.arange(2*n)*math.pi/n+math.pi/2; rr=np.where(np.arange(2*n)%2==0,R,r); v=[(q*math.cos(t),0,q*math.sin(t)) for q,t in zip(rr,a)]+[(0,-d,0),(0,d,0)]; m=2*n; f=[]
+    for i in range(m): j=(i+1)%m; f+=[(i,j,m),(j,i,m+1)]
+    return Part(v,f,None,mat,False,light)
+def vault(w,zs,h,y0,y1,nu,nv,t0=0.0,t1=1.0,mat='shell',rs=.055,sub=(2,3),ribs=None,ribmat='ironrib',rib=.34):
+    """iron barrel vault along y: half width w, springing at zs, rise h. Returns (visible parts, collision part)"""
+    def fn(u,v): t=math.pi*(t0+(t1-t0)*v); return np.array([w*math.cos(t),y0+(y1-y0)*u,zs+h*math.sin(t)])
+    def nr(u,v): t=math.pi*(t0+(t1-t0)*v); n=np.array([-math.cos(t)*h,0,-math.sin(t)*w]); return n/np.linalg.norm(n)
+    P=plates(fn,nr,nu,nv,sub,mat=mat,thick=.05,rs=rs); P.append(surface(lambda u,v:fn(u,v)-nr(u,v)*.12,1,30,'black',True,'none'))
+    for y in(ribs or []):
+        u=(y-y0)/(y1-y0); vs=np.linspace(.0,1,25); vv=[];ff=[]; S_=[(-.13,.0),(-.13,-.06),(-.04,-.09),(-.04,-rib),(-.15,-rib-.03),(-.15,-rib-.09),(.15,-rib-.09),(.15,-rib-.03),(.04,-rib),(.04,-.09),(.13,-.06),(.13,0)]; m=len(S_)
+        for v_ in vs: q=fn(u,v_); n=nr(u,v_); vv+=[q+np.array([0,a,0])-n*b for a,b in S_]
+        for i in range(len(vs)-1):
+            for j in range(m): k=(j+1)%m; ff.append((i*m+j,(i+1)*m+j,(i+1)*m+k,i*m+k))
+        P.append(Part(vv,ff,None,ribmat,False,'lm')); P.append(merge([rivet(fn(u,v_)+np.array([0,s,0])+nr(u,v_)*(rib+.09),nr(u,v_),.045) for v_ in np.linspace(.02,.98,26) for s in(-.10,.10)]))
+    return P,surface(fn,1,30)
+def ringlight(r,c,tiers,pw=30,mat='brass',seed=1,chain=None,flame=1.15,every=3):
+    """a candle chandelier: tiers of (radius, height, candles)"""
+    c=np.array(c,float); g=rng(seed); ps=[]
+    for R,z,n in tiers:
+        ps+=[tube([(R*math.cos(a),R*math.sin(a),z) for a in np.linspace(0,TAU,max(14,n)+1)[:-1]],.035,6,mat,True)]
+        for k in range(6): a=TAU*k/6; ps.append(tube([(0,0,z+.25+.1*R),(R*.55*math.cos(a),R*.55*math.sin(a),z-.10),(R*math.cos(a),R*math.sin(a),z)],.016,5,mat))
+        for k in range(n):
+            a=TAU*(k+.5)/n; q=np.array([R*math.cos(a),R*math.sin(a),z]); h=.16+.08*g.random(); ps.append(lathe([(0,.02),(.05,.03),(.07,.07),(.055,.075),(.02,.05)],8,mat).xf(None,q)); ps.append(lathe([(.024,.05),(.024,.05+h),(0,.05+h)],6,'candle').xf(None,q)); r.flame(c+q+[0,0,.09+h],flame*(.85+.3*g.random()),pw if k%every==0 else None)
+    zt=max(t[1] for t in tiers); zb=min(t[1] for t in tiers); ps+=[lathe([(0,zb-.45),(.05,zb-.40),(.12,zb-.25),(.06,zb-.12),(.10,zb),(.05,zb+.2),(.05,zt),(.14,zt+.15),(.05,zt+.35),(.0,zt+.4)],14,mat)]
+    r.add(ps,t=c); r.add(tube([c+[0,0,zt+.35],c+[0,0,chain or zt+3]],.02,5,'ironrib'))

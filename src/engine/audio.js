@@ -28,8 +28,8 @@ export class Audio {
   listen(cam) { if (!this.c) return; const l = this.c.listener, p = cam.position, e = cam.matrixWorld.elements; if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = -e[8]; l.forwardY.value = -e[9]; l.forwardZ.value = -e[10]; l.upX.value = e[4]; l.upY.value = e[5]; l.upZ.value = e[6] } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(-e[8], -e[9], -e[10], e[4], e[5], e[6]) } const hp = G.pl?.hp ?? 100; this.lp.frequency.setTargetAtTime(hp < 35 && G.play ? 500 + hp * 60 : 20000, this.c.currentTime, .2) }
   quiet(on) { if (this.c) on ? this.c.suspend() : this.c.resume() }
 }
-export const VAR = { rivet: 3, tink: 4, shatter: 3, softhit: 3, step_stone: 4, step_wood: 4, step_water: 4, step_metal: 4, step_grass: 4, step_wax: 4, clang: 3, chip: 3, hole: 3, wood: 2, wind: 2, swing: 2 }
-export const CUES = { roof: ['a'], works: ['a', 'b', 'c'], theatre: ['a', 'b', 'c'], ballroom: ['a', 'b', 'c'], camera: ['a'], ascent: ['a', 'b', 'c'], sky: ['a', 'b', 'c'], end: ['a'], title: ['a'] }
+export const VAR = { rivet: 3, tink: 4, shatter: 3, softhit: 3, step_stone: 4, step_wood: 4, step_water: 4, step_metal: 4, step_grass: 4, step_wax: 4, clang: 3, chip: 3, hole: 3, wood: 2, wind: 2, swing: 2, step_cloth: 4, flap: 3 }
+export const CUES = { roof: ['a'], works: ['a', 'b', 'c'], theatre: ['a', 'b', 'c'], ballroom: ['a', 'b', 'c'], camera: ['a'], ascent: ['a', 'b', 'c'], sky: ['a', 'b', 'c'], end: ['a'], credits: ['a'] }
 export const LOOP = {}
 export const loopsReady = fetchLoops(); async function fetchLoops() { try { Object.assign(LOOP, await (await fetch(M + 'loops.json')).json()) } catch { } }
 export const allLines = LINES
