@@ -104,3 +104,8 @@ body.touch #sub{padding-bottom:max(44px,11vh)}body.touch #sub p{font-size:18px}
 #roll button{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font:inherit;font-size:20px;background:none;border:0;color:var(--dim);cursor:pointer;padding:10px}
 #roll button:hover,#roll button:focus-visible{color:#fff}
 @keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
+
+/* a star keeps you company while the next room is lit */
+#busy{position:fixed;right:max(30px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));width:26px;height:26px;opacity:0;pointer-events:none;background:#ffe9bd;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+#busy.on{animation:busyin .5s 1s forwards,busy 1.7s 1s infinite alternate ease-in-out}
+@keyframes busyin{to{opacity:.8}}@keyframes busy{from{transform:scale(.55) rotate(0)}to{transform:scale(1.1) rotate(45deg)}}

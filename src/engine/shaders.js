@@ -263,7 +263,7 @@ void main(){ float z=texture2D(tD,gl_FragCoord.xy/uRes).r; float zn=z*2.-1.; flo
   float ends=smoothstep(O.w+.1,O.w-.4,t2)*smoothstep(-.05,.1,t2+.05);
   vec3 p=uCam+V*s; float n=.62+.55*ns(p*2.3+vec3(uTime*.12,-uTime*.05,uTime*.07))+.35*ns(p*7.+vec3(-uTime*.2,uTime*.1,0.)); 
   float ph=.55+.9*pow(max(dot(V,-d),0.),6.)+.25*b*b; float dens=1./(R*R*7.+.35);
-  float ct=clamp(dot(uCam-O.xyz,d),0.,O.w); float cr=length(uCam-O.xyz-d*ct); float ins=smoothstep(.55,1.7,cr/(C.w+D.w*ct)); vec3 c=C.rgb*g*path*dens*cut*ends*n*ph*uVol*mix(.20,1.,ins); c=c/(1.+.16*max(c.r,max(c.g,c.b))); gl_FragColor=vec4(c,1.); }`
+  float ct=clamp(dot(uCam-O.xyz,d),0.,O.w); float cr=length(uCam-O.xyz-d*ct); float ins=smoothstep(.6,2.3,cr/(C.w+D.w*ct)); float nr=mix(.26,1.,smoothstep(.5,6.,s)); vec3 c=C.rgb*g*path*dens*cut*ends*n*ph*uVol*nr*mix(.09,1.,ins); c=c/(1.+mix(.9,.27,ins*nr)*max(c.r,max(c.g,c.b))); gl_FragColor=vec4(c,1.); }`
 export const DUST_V = /* glsl */`
 precision highp sampler3D; attribute float seed; uniform vec3 uCam; uniform float uSize; uniform float uDust; varying vec3 vK;
 ${LIGHT}
