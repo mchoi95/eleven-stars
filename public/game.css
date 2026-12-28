@@ -67,7 +67,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .pm .txt{font-size:18px;line-height:1.5;max-height:56vh;overflow:auto;padding-right:1em;touch-action:pan-y}
 .pm .txt h3{font-weight:400;font-size:22px;margin:.9em 0 .15em;color:#fff1d2}.pm .txt a{color:var(--ember)}
 .pm .btns{margin-top:.8em;display:flex;flex-direction:column;align-items:flex-start}
+body:has(#panel:not([hidden])) :is(#hud,#hint,#sub,#touch,#title){visibility:hidden}
 /* thumbs */
+body.touch .pm .seg button{padding:.42em .9em .5em}body.touch .pm input[type=range]{height:40px}
 body.touch #ammo{right:auto;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom))}
 body.touch #ammo b{height:15px;width:6px}
 body.touch #sub{padding-bottom:max(44px,11vh)}body.touch #sub p{font-size:18px}
@@ -89,7 +91,7 @@ body.touch #sub{padding-bottom:max(44px,11vh)}body.touch #sub p{font-size:18px}
 @media (prefers-reduced-motion:reduce){#menu button,.pm button.m{transition:none}}
 
 /* closing credits */
-#roll{position:fixed;inset:0;overflow:hidden;z-index:6;transition:opacity .9s;text-align:center;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#roll{position:fixed;inset:0;background:rgba(6,4,3,.3);overflow:hidden;z-index:6;transition:opacity .9s;text-align:center;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 #roll.off{opacity:0}
 #roll>div{position:absolute;left:50%;top:100%;width:min(34em,86vw);margin-left:calc(min(34em,86vw)/-2);animation:roll 46s linear forwards;font-size:clamp(17px,2.7vh,24px);line-height:1.5;color:#ead9bb;text-shadow:0 1px 10px #000}
 #roll h2{font-weight:400;font-size:2.4em;margin:0 0 .3em;color:#fff1d2}

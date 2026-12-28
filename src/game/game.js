@@ -30,7 +30,7 @@ export async function boot() {
 }
 // ------------------------------------------------------------------ the title screen lives on the roof
 function titleMenu() {
-  const s = read(), L = []; G.play = false; G.ui.title(true); G.ui.hud(false); if (s.ch && !(s.ch === 'roof')) L.push(['Go on from ' + ROOMS[s.ch].title, () => begin(s.ch, s.cp)]); L.push([L.length ? 'Start again' : 'Begin', () => begin('roof', 'start')], ['Settings', () => G.ui.settings(() => { G.ui.close(); titleMenu() })], ['Credits', () => G.ui.credits(() => { G.ui.close(); titleMenu() })]); G.ui.menu(L, G.input.touch ? 'Best with headphones. About forty minutes.' : 'Best with headphones and a mouse. About forty minutes.')
+  const s = read(), L = []; G.play = false; G.ui.title(true); G.ui.hud(false); if (s.ch && !(s.ch === 'roof')) L.push(['Go on from ' + ROOMS[s.ch].title, () => begin(s.ch, s.cp)]); L.push([L.length ? 'Start again' : 'Begin', () => begin('roof', 'start')], ['Settings', () => G.ui.settings(() => { G.ui.close(); titleMenu() })], ['Credits', () => G.ui.credits(() => { G.ui.close(); titleMenu() })]); G.ui.menu(L, G.input.touch ? 'Best with headphones. About half an hour.' : 'Best with headphones and a mouse. About half an hour.')
   if (s.done) { G.ui.word('TWELVE'); G.ui.letters(11) }
 }
 async function begin(ch, cp) { if (G.starting) return; G.starting = true; G.au.start(); G.input.lock(); if (G.input.touch) { try { await document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }); await screen.orientation?.lock?.('landscape') } catch { } } G.ui.title(false); G.stats = { shots: 0, holes: 0, foes: 0, t: 0, ...(ch !== 'roof' ? read().stats : {}) }; G.starting = false; if (ch === 'roof') { save({ ch: 'roof', cp: 'start' }); G.play = true; G.ui.hud(true); newRun(); G.each = []; G.def.start('start').catch(err) } else { await fade(1, .6); await enter(ch, cp) } }
@@ -71,7 +71,7 @@ G.slow = (ts, T) => { G.ts = ts; G.slowT = T }
 // ------------------------------------------------------------------ one tick
 const occ = []
 export function step(rdt) {
-  G.rt += rdt; { const w = rw; rw = []; for (const q of w) if (q.run !== G.run) q.r(); else if (G.rt >= q.t) q.r(); else rw.push(q) }
+  G.rt += rdt; { const w = rw; rw = []; for (const q of w) if (q.run !== G.run) continue; else if (G.rt >= q.t) q.r(); else rw.push(q) }
   if (G.fd) { const f = G.fd; f.t += rdt; const k = clamp(f.t / f.s, 0, 1); G.fin.uFade.value = f.a + (f.to - f.a) * k * k * (3 - 2 * k); if (k >= 1) { G.fd = null; f.r() } }
   if (G.slowT > 0) { G.slowT -= rdt; if (G.slowT <= 0) G.tsTo = 1 } if (G.tsTo) { G.ts = damp(G.ts, 1, 3, rdt); if (G.ts > .985) { G.ts = 1; G.tsTo = 0 } }
   let dt = rdt * G.ts; if (G.hitstop > 0) { G.hitstop -= rdt; dt *= .06 } G.dt = dt; G.time += dt; if (G.play) G.stats.t = (G.stats.t || 0) + rdt; U.uTime.value = G.time % 3600; tickWaits(); tickTweens(dt); if (!G.room || !G.def) return
