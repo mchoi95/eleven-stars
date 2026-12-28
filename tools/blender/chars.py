@@ -303,6 +303,6 @@ if __name__=='__main__':
                 a=TAU*(i+.5)/n; d=np.array([math.cos(a),math.sin(a),0]); 
                 if i%2==0: t=np.linspace(0,1,9); ch.append(tube([d*(.18+(R-.18)*x)+[0,0,z+.22*(1-x)-.16*math.sin(x*3.14)] for x in t],.018,6,'brassp'))
                 q=d*R+[0,0,z]; ch+=[lathe([(0,.02),(.035,.02),(.07,.055),(.075,.075),(.03,.07),(0,.07)],10,'brassp').xf(None,q),candle(k*(.6+.5*r.random()),.024,seed=i+40).xf(None,q+[0,0,.06])]; fb.append([float(q[0]),float(z+.06+k*.85+.02),float(-q[1])])
-        for k in range(3): a=TAU*k/3; ch.append(tube([(.30*math.cos(a),.30*math.sin(a),-.1),(.34*math.cos(a),.34*math.sin(a)-.10,.9),(.05*math.cos(a),.05*math.sin(a)-.12,1.9)],.012,5,'brassp'))
+        for k in range(6): a=TAU*(k+.5)/6; ch.append(tube([((.95*(1-t)**1.25+.03)*math.cos(a),(.95*(1-t)**1.25+.03)*math.sin(a),-.42+2.32*t) for t in np.linspace(0,1,9)],.008,5,'brassp'))
         for p in ch: v,f,n=frompart(p); K.add('chandbase',v,f,n,p.mat)
         K.head['_crown']=fl; K.head['_base']=fb; K.save('chandler.bin')

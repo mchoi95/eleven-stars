@@ -40,7 +40,7 @@ const err = e => { console.error(e) }
 const cache = {}
 export const preload = n => { const d = ROOMS[n]; if (!d) return; return cache[n] ||= loadRoom(n, d.load || {}) }
 G.preload = preload
-export function leave() { G.def?.stop?.(); newRun(); clearLoose(); clearRings(); clearHoles(); G.fx.clear(); G.uses = []; G.onhole = G.onkill = G.onplug = G.onshot = G.onhit = G.oncloth = G.onmirror = G.onlit = null; G.au.hush(); G.au.stopLoops(); G.R.plane = null; for (const v of U.uRip.value) v.w = 0; G.day = false; G.ts = 1; G.say_q = Promise.resolve(); G.ui.sub(); G.ui.prompt(null) }
+export function leave() { G.def?.stop?.(); newRun(); clearLoose(); clearRings(); clearHoles(); G.fx.clear(); G.uses = []; G.onhole = G.onkill = G.onplug = G.onshot = G.onhit = G.oncloth = G.onmirror = G.onlit = null; G.au.hush(); G.au.stopLoops(); G.R.plane = null; G.scroll = 0; G.holeCap = 0; U.uPlat.value = 0; U.uPtP.value.w = 0; G.boss?.remove?.(); G.boss = null; for (const v of U.uRip.value) v.w = 0; G.day = false; G.ts = 1; G.say_q = Promise.resolve(); G.ui.sub(); G.ui.prompt(null) }
 let loading = false
 export async function enter(name, cp, quiet) {
   if (loading) return; loading = true; leave(); const d = ROOMS[name]; const fresh = G.room?.name !== name
@@ -77,7 +77,7 @@ export function step(rdt) {
   let dt = rdt * G.ts; if (G.hitstop > 0) { G.hitstop -= rdt; dt *= .06 } G.dt = dt; G.time += dt; if (G.play) G.stats.t = (G.stats.t || 0) + rdt; U.uTime.value = G.time % 3600; tickWaits(); tickTweens(dt); if (!G.room || !G.def) return
   const p = G.pl; if (G.play && !loading) { p.update(dt, G.input); uses() } else G.ui.prompt(null); G.nav?.update(dt, p.pos)
   if (!loading) { for (const f of G.foes.slice()) if (!f.gone) f.update(dt); updateBeams(dt); updateGlobs(dt); updateRings(dt); updateProps(dt); for (const f of G.each.slice()) f(dt); G.def.update?.(dt); unstick(dt) } G.input.end(); G.fx.update(dt); softAim(dt)
-  occ.length = 0; for (const f of G.foes) if (f.kind !== 'taper') occ.push([f.pos, f.r * 1.25]); else if (f.n.y > .7) occ.push([f.pos, .34]); for (const o of G.shade || []) occ.push(o); occ.sort((a, b) => a[0].distanceToSquared(p.pos) - b[0].distanceToSquared(p.pos)); const n = Math.min(occ.length, 10); for (let i = 0; i < n; i++) U.uOcc.value[i].set(occ[i][0].x, occ[i][0].y, occ[i][0].z, occ[i][1]); U.uNO.value = n
+  occ.length = 0; for (const f of G.foes) if (f.kind === 'boss') continue; else if (f.kind !== 'taper') occ.push([f.pos, f.r * 1.25]); else if (f.n.y > .7) occ.push([f.pos, .34]); for (const o of G.shade || []) occ.push(o); occ.sort((a, b) => a[0].distanceToSquared(p.pos) - b[0].distanceToSquared(p.pos)); const n = Math.min(occ.length, 10); for (let i = 0; i < n; i++) U.uOcc.value[i].set(occ[i][0].x, occ[i][0].y, occ[i][0].z, occ[i][1]); U.uNO.value = n
   const hz = clamp((55 - p.hp) / 55, 0, 1) * (G.play ? 1 : 0); G.fin.uHurt.value = damp(G.fin.uHurt.value, clamp(hz * .75 + (p.flashH || 0) * .55, 0, 1), 10, rdt); G.ui.tick(); G.au.listen(G.cam)
 }
 // nobody may stay stuck behind a chair: after a few seconds without getting anywhere they turn up somewhere sensible

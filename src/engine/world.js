@@ -11,12 +11,12 @@ const t3 = () => { const t = new THREE.Data3DTexture(new Uint8Array([0, 0, 0, 25
 export const U = {
   uBO: { value: V4(S.NB) }, uBD: { value: V4(S.NB) }, uBC: { value: V4(S.NB) }, uBE: { value: V4(S.NB) }, uNB: { value: 0 },
   uSnuff: { value: V4(S.NS) }, uCandle: { value: 1 }, uTime: { value: 0 },
-  uFlashP: { value: new THREE.Vector4() }, uFlashC: { value: new THREE.Color(1, .75, .45) }, uLanP: { value: new THREE.Vector4() }, uLanC: { value: new THREE.Color(1, .6, .28) },
+  uFlashP: { value: new THREE.Vector4() }, uFlashC: { value: new THREE.Color(1, .75, .45) }, uLanP: { value: new THREE.Vector4() }, uPtP: { value: new THREE.Vector4() }, uLanC: { value: new THREE.Color(1, .6, .28) },
   uOcc: { value: V4(S.NO) }, uNO: { value: 0 }, uFogC: { value: new THREE.Color(.020, .014, .010) }, uFogD: { value: .010 },
   uSkyU: { value: new THREE.Color(0, 0, 0) }, uSkyD: { value: new THREE.Color(0, 0, 0) }, uSun: { value: new THREE.Vector4(0, 1, 0, 0) }, uSunC: { value: new THREE.Color(0, 0, 0) },
   probeA: { value: t3() }, probeD: { value: t3() }, probeLo: { value: new THREE.Vector3() }, probeHi: { value: new THREE.Vector3(1, 1, 1) },
   tEnv: { value: null }, envLo: { value: new THREE.Vector3(-50, -50, -50) }, envHi: { value: new THREE.Vector3(50, 50, 50) }, envC: { value: new THREE.Vector3() }, uEnv: { value: 1 },
-  uRip: { value: V4(12) }, tRefl: { value: null }, uReflM: { value: new THREE.Matrix4() },
+  uPlat: { value: 0 }, uRip: { value: V4(12) }, tRefl: { value: null }, uReflM: { value: new THREE.Matrix4() },
   uKick: { value: new THREE.Vector4(0, 0, 0, 0) }, uGunProj: { value: new THREE.Matrix4() }, uTime2: { value: 0 },
   tProj: { value: px(0, 0, 0) }, uProjO: { value: new THREE.Vector4() }, uProjD: { value: new THREE.Vector3(0, 0, 1) }, uProjK: { value: .4 }, uProjF: { value: 0 }, uProjP: { value: new THREE.Vector4(0, -99, 0, 0) },
 }
@@ -96,3 +96,6 @@ export function capsule(col, pos, r, h, push) {
   col.bvh.shapecast({ intersectsBounds: b => b.intersectsBox(_b), intersectsTriangle: tri => { const d = tri.closestPointToSegment(_seg, _t, _c); if (d < r) { const dep = r - d, n = _c.sub(_t); if (n.lengthSq() < 1e-10) return; n.normalize(); if (n.y > .55) { ground = true; const k = dep / n.y; _seg.start.y += k; _seg.end.y += k } else { n.y = 0; if (n.lengthSq() < 1e-6) return; n.normalize(); _seg.start.addScaledVector(n, dep); _seg.end.addScaledVector(n, dep); push?.add(n) } } } })
   pos.set(_seg.start.x, _seg.start.y - r, _seg.start.z); return ground
 }
+
+// loose candle flames that ride on something that moves: list of [x, y, z, size]
+export function flames(list, sc = 1) { const ig = new THREE.InstancedBufferGeometry(); ig.index = new THREE.BufferAttribute(new Uint16Array([0, 1, 2, 0, 2, 3]), 1); ig.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3)); ig.setAttribute('iF', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(q => [q[0], q[1], q[2], q[3] * sc])), 4)); ig.instanceCount = list.length; const m = new THREE.Mesh(ig, new THREE.ShaderMaterial({ uniforms: { ...U, uK: { value: 1 } }, defines: { LOOSE: 1 }, vertexShader: S.FLAME_V, fragmentShader: S.FLAME_F, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, side: THREE.DoubleSide })); m.frustumCulled = false; m.renderOrder = 5; return m }

@@ -6,7 +6,7 @@ export const LIGHT = /* glsl */`
 #define NO ${NO}
 uniform vec4 uBO[NB]; uniform vec4 uBD[NB]; uniform vec4 uBC[NB]; uniform vec4 uBE[NB]; uniform int uNB;
 uniform vec4 uSnuff[NS]; uniform float uCandle; uniform float uTime;
-uniform vec4 uFlashP; uniform vec3 uFlashC; uniform vec4 uLanP; uniform vec3 uLanC;
+uniform vec4 uFlashP; uniform vec3 uFlashC; uniform vec4 uLanP; uniform vec3 uLanC; uniform vec4 uPtP;
 uniform vec4 uOcc[NO]; uniform int uNO;
 uniform vec3 uFogC; uniform float uFogD; uniform vec3 uSkyU; uniform vec3 uSkyD; uniform vec4 uSun; uniform vec3 uSunC;
 uniform sampler3D probeA; uniform sampler3D probeD; uniform vec3 probeLo; uniform vec3 probeHi;
@@ -90,6 +90,9 @@ uniform samplerCube tEnv; uniform vec3 envLo; uniform vec3 envHi; uniform vec3 e
 #ifdef WAX
 uniform float uMelt; uniform float uGlow; uniform float uHit;
 #endif
+#ifdef PLAT
+uniform float uPlat;
+#endif
 #ifdef PROJ
 uniform sampler2D tProj; uniform vec4 uProjO; uniform vec3 uProjD; uniform float uProjK; uniform float uProjF; uniform vec4 uProjP;
 #endif
@@ -110,6 +113,10 @@ vec2 wgrad(vec2 p){ vec2 g=vec2(0.); g+=vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*3.1+u
 #if defined(WATER)||defined(MIRROR)
 // the daylight shafts, as seen in a reflection
 vec3 shafts(vec3 p,vec3 rd){ vec3 s=vec3(0.); for(int i=0;i<uNB;i++){ vec4 O=uBO[i]; vec4 D=uBD[i]; vec4 C=uBC[i]; vec3 d=D.xyz,w0=p-O.xyz; float b=dot(rd,d),dd=dot(rd,w0),e=dot(d,w0),den=max(1.-b*b,.002); float t=clamp((e-b*dd)/den,0.,O.w); float sc=max(dot(O.xyz+d*t-p,rd),0.); t=clamp(dot(p+rd*sc-O.xyz,d),0.,O.w); vec3 q=p+rd*sc-O.xyz-d*t; float R=C.w+D.w*t; s+=C.rgb*exp(-dot(q,q)/(R*R*.42))*min(R*1.7/sqrt(den),7.)/(R*R*5.+.35)*.05*smoothstep(.0,.6,sc); } return s/(1.+.3*max(s.r,max(s.g,s.b))); }
+#endif
+#if defined(SELF)&&defined(WAX)
+float hv(vec3 p){ return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453); }
+float vn(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hv(i),hv(i+vec3(1,0,0)),f.x),mix(hv(i+vec3(0,1,0)),hv(i+vec3(1,1,0)),f.x),f.y),mix(mix(hv(i+vec3(0,0,1)),hv(i+vec3(1,0,1)),f.x),mix(hv(i+vec3(0,1,1)),hv(i+vec3(1,1,1)),f.x),f.y),f.z); }
 #endif
 float D_GGX(float h,float a){ float a2=a*a; float d=h*h*(a2-1.)+1.; return a2/(3.14159*d*d+1e-5); }
 vec3 specL(vec3 N,vec3 V,vec3 L,float r,vec3 f0){ vec3 H=normalize(V+L); float a=max(r*r,.008); float nl=max(dot(N,L),0.),nv=max(dot(N,V),.05); float vh=max(dot(V,H),0.); vec3 F=f0+(1.-f0)*pow(clamp(1.-vh,0.,1.),5.); float k=a*.5; float G=1./((nl*(1.-k)+k)*(nv*(1.-k)+k)*4.); return F*D_GGX(max(dot(N,H),0.),a)*G*nl; }
@@ -137,12 +144,18 @@ void main(){
   #ifdef MIRROR
   { float fx=sin(vP.x*5.+sin(vP.y*3.7)*2.)*sin(vP.y*4.3+sin(vP.z*6.1)*2.)*sin(vP.z*5.7+vP.y*2.)*.5+.5; float f2=sin(vP.x*31.+vP.y*23.)*sin(vP.z*29.-vP.y*37.)*.5+.5; float ed=smoothstep(.60,1.05,fx*.94+f2*.10); ro=mix(.045,.42,ed); alb=mix(vec3(.74,.77,.80),vec3(.16,.13,.10),ed); }
   #endif
+  #if defined(SELF)&&defined(WAX)
+  { vec3 q=vL*vec3(17.,2.6,17.); q.xz+=.8*vec2(vn(vL*5.),vn(vL*5.+9.)); float h1=vn(q)*.62+vn(q*vec3(2.1,1.6,2.1)+7.)*.38; float hh=smoothstep(.36,.66,h1)+.25*vn(vL*34.); vec3 dx=dFdx(vP),dy=dFdy(vP); float hx=dFdx(hh),hy=dFdy(hh); vec3 rx=cross(dy,N),ry=cross(N,dx); float dt=dot(dx,rx); N=normalize(abs(dt)*N-sign(dt)*(hx*rx+hy*ry)*.060); alb*=mix(vec3(.30,.27,.25),vec3(1.30,1.30,1.32),smoothstep(.0,1.1,hh)); ro=mix(.55,.30,hh); }
+  #endif
   vec3 f0=mix(vec3(.04),alb,met);
   #ifdef WAX
   f0=vec3(.085,.078,.075);
   #endif
   vec3 dif=alb*(1.-met);
   vec3 pa,pd; probe(vP+Ng*.25,pa,pd); float pl=length(pd); vec3 pdn=pd/(pl+1e-4); float sn=snuff(vP); pa*=sn;
+  #ifdef SELF
+  pa*=.06+.006*float(SELF);
+  #endif
   vec3 E;
   #ifdef LM
   { vec3 l=texture2D(tLM,vUv1).rgb; l=l*l*RNG*sn; float a=dot(N,pdn),b=dot(Ng,pdn); E=l*clamp(mix(1.,(a*.6+.55)/(max(b,0.)*.6+.55),pl*1.3),.35,1.9); }
@@ -154,6 +167,9 @@ void main(){
   #ifdef CURT
   { float sg=V.z>0.?1.:-1.; float q=smoothstep(-.24,.24,vL.z*sg); E*=mix(.16,1.55,q*q); }
   #endif
+  #ifdef PLAT
+  { float k=exp(-vP.y*vP.y/42.); vec3 ax=normalize(vec3(-vP.x,(1.6-vP.y)*.8,-vP.z)); E+=vec3(1.,.60,.29)*uPlat*k*(.35+.65*max(dot(N,ax),0.)); }
+  #endif
   vec3 up=vec3(0.,1.,0.); E+=mix(uSkyD,uSkyU,N.y*.5+.5);
   vec3 S=vec3(0.);
   // candle glints from the strongest nearby flame
@@ -162,15 +178,24 @@ void main(){
   for(int i=0;i<uNO;i++){ vec4 o=uOcc[i]; vec3 d=vP-o.xyz; float h=max(d.y+.1,0.); float k=exp(-dot(d.xz,d.xz)/(o.w*o.w))*smoothstep(1.4,0.,abs(d.y)); E*=1.-.72*k*smoothstep(.2,.9,Ng.y); }
   // sun, for the world outside
   if(uSun.w>0.){ float nl=max(dot(N,uSun.xyz),0.); E+=uSunC*nl; S+=specL(N,V,uSun.xyz,max(ro,.2),f0)*uSunC; }
-  float inBeam=0.; vec3 trans=vec3(0.);
+  float inBeam=0.; vec3 trans=vec3(0.),Bn=vec3(0.);
   for(int i=0;i<uNB;i++){
     vec4 O=uBO[i]; vec4 D=uBD[i]; vec4 C=uBC[i]; vec3 q=vP-O.xyz; float t=dot(q,D.xyz);
     if(t>.0&&t<O.w+.4){ float R=C.w+D.w*t; vec3 rr=q-D.xyz*t; float r=length(rr); if(r<R){ float a=smoothstep(R,R*.6,r)*smoothstep(O.w+.4,O.w+.1,t)*(1./(1.+R*R*1.6)); vec3 c=C.rgb*a; float nl=dot(N,-D.xyz); E+=c*max(nl,0.); S+=specL(N,V,-D.xyz,max(ro,.16),f0)*c; inBeam+=a; trans+=c; } }
-    vec3 e=uBE[i].xyz-vP; float e2=dot(e,e); float w=uBE[i].w; E+=C.rgb*w*max(dot(N,e)*inversesqrt(e2+1e-4)*.65+.35,0.)/(e2+1.3);
-    float h2=dot(q,q); E+=C.rgb*.012/(h2+.05)*max(dot(N,-normalize(q+1e-4))*.5+.5,0.)*step(.01,O.w);
+    vec3 e=uBE[i].xyz-vP; float e2=dot(e,e); float w=uBE[i].w; Bn+=C.rgb*w*max(dot(N,e)*inversesqrt(e2+1e-4)*.65+.35,0.)/(e2+1.3);
+    float h2=dot(q,q); Bn+=C.rgb*.012/(h2+.05)*max(dot(N,-normalize(q+1e-4))*.5+.5,0.)*step(.01,O.w);
   }
+  #ifdef SELF
+  Bn*=.22;
+  #endif
+  E+=Bn;
   // muzzle flash and the hand lantern
   { vec3 l=uFlashP.xyz-vP; float d2=dot(l,l); vec3 L=l*inversesqrt(d2+1e-4); float at=uFlashP.w/(d2+.25); E+=uFlashC*at*max(dot(N,L),0.); S+=specL(N,V,L,max(ro,.2),f0)*uFlashC*at; }
+  if(uPtP.w>0.){ vec3 l=uPtP.xyz-vP; float d2=dot(l,l); vec3 L=l*inversesqrt(d2+1e-4); float at=uPtP.w/(d2+1.5);
+#ifdef SELF
+at*=float(SELF)*.026; float sk=pow(max(dot(N,L)*.62+.38,0.),2.2); E+=vec3(1.,.55,.22)*at*(sk*1.5-max(dot(N,L)*.85+.15,0.)); { float h=vP.y-uPtP.y+7.4; E+=vec3(1.,.42,.13)*.030*uPtP.w*exp(-h*.42)*pow(max(.5-N.y*.5,0.),1.4); }
+#endif
+ vec3 pc=vec3(1.,.55,.22); E+=pc*at*max(dot(N,L)*.85+.15,0.); S+=specL(N,V,L,max(ro,.25),f0)*pc*at; }
   { vec3 l=uLanP.xyz-vP; float d2=dot(l,l); vec3 L=l*inversesqrt(d2+1e-4); float at=uLanP.w/(d2+.3)*smoothstep(12.,3.,sqrt(d2)); E+=uLanC*at*max(dot(N,L)*.8+.2,0.); S+=specL(N,V,L,max(ro,.25),f0)*uLanC*at; }
   #ifdef PROJ
   { vec3 q=vP-uProjO.xyz; vec3 Q=normalize(q); vec3 F=uProjD; vec3 R=normalize(cross(F,vec3(0.,1.,0.))); vec3 U=cross(R,F); float z=dot(Q,F);
@@ -247,9 +272,19 @@ void main(){ vec3 B=vec3(14.,8.,14.); vec3 p=position*B; p+=vec3(sin(uTime*.21+s
   l+=uSkyU*.0; float ds=length(p-uCam); vK=l*uDust*smoothstep(.25,1.,ds)*smoothstep(7.,4.,ds)*(.4+.6*fract(seed*91.)); vec4 v=viewMatrix*vec4(p,1.); gl_Position=projectionMatrix*v; gl_PointSize=max(uSize*(.6+fract(seed*37.))/max(-v.z,.3),1.); }`
 export const DUST_F = `precision highp float; varying vec3 vK; void main(){ vec2 q=gl_PointCoord*2.-1.; float a=smoothstep(1.,.1,dot(q,q)); gl_FragColor=vec4(vK*a,1.); }`
 export const FLAME_V = /* glsl */`
-precision highp sampler3D; attribute vec4 iF; varying vec2 q; varying float sd; varying float on; varying float lod;
+precision highp sampler3D; attribute vec4 iF;
+#ifdef LOOSE
+uniform float uK;
+#endif
+ varying vec2 q; varying float sd; varying float on; varying float lod;
 ${LIGHT}
-void main(){ sd=fract(iF.x*7.13+iF.z*3.71); q=position.xy*2.; vec3 c=iF.xyz; float s=iF.w; on=snuff(c+vec3(0.,.05,0.)); vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])); vec3 v=cameraPosition-c; lod=length(v); float w=sin(uTime*(5.+sd*3.)+sd*50.)*.10+sin(uTime*11.3+sd*90.)*.05; float k=1.+max(lod-9.,0.)*.035; vec3 p=c+r*(position.x*.16*s*k+w*.05*s*(position.y+.5))+vec3(0.,1.,0.)*(position.y*.24*k+.055)*s; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); if(on<.12) gl_Position=vec4(2.); }`
+void main(){ sd=fract(iF.x*7.13+iF.z*3.71); q=position.xy*2.; vec3 c=(modelMatrix*vec4(iF.xyz,1.)).xyz; float s=iF.w; 
+#ifdef LOOSE
+on=uK;
+#else
+on=snuff(c+vec3(0.,.05,0.));
+#endif
+vec3 r=normalize(vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0])); vec3 v=cameraPosition-c; lod=length(v); float w=sin(uTime*(5.+sd*3.)+sd*50.)*.10+sin(uTime*11.3+sd*90.)*.05; float k=1.+max(lod-9.,0.)*.035; vec3 p=c+r*(position.x*.16*s*k+w*.05*s*(position.y+.5))+vec3(0.,1.,0.)*(position.y*.24*k+.055)*s; gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); if(on<.12) gl_Position=vec4(2.); }`
 export const FLAME_F = /* glsl */`
 precision highp float; varying vec2 q; varying float sd; varying float on; varying float lod; uniform float uTime;
 void main(){ float y=q.y*.5+.5; float fl=.92+.08*sin(uTime*9.+sd*60.); float w=.34*sqrt(max(y,0.))*pow(max(1.-y/fl,0.),.62)*2.0; float d=abs(q.x)/(w+1e-3); float a=smoothstep(1.,.35,d)*step(y,fl); vec3 c=mix(vec3(1.,.42,.08),vec3(1.,.86,.55),smoothstep(.9,.0,d)*smoothstep(.0,.35,y)); c=mix(vec3(.12,.18,.7)*.6,c,smoothstep(.02,.24,y)); float halo=exp(-dot(q*vec2(1.6,1.1),q*vec2(1.6,1.1))*2.2)*.05; gl_FragColor=vec4((c*a*3.4+vec3(1.,.5,.18)*halo)*on,1.); }`
