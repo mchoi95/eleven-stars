@@ -40,7 +40,7 @@ Newest at the bottom. **[DEFAULT]** marks places where I took the obvious option
 33. Losing puts you back at the start of the same fight in about two seconds. Each loss makes the next try quietly easier (slower wind-ups, less damage, fewer extra enemies), and that wears off when you succeed.
 34. A robot player walks and fights through every room so I can test the whole game without a human. It also walks and dashes from every reachable spot to look for gaps in the walls. It found two real ones (the wings of the stage, the ballroom door). Both are fixed.
 35. If someone still manages to fall out of the world, the game puts them back where they last stood instead of killing them.
-36. The title screen says "about half an hour". The robot takes about 15 minutes and never stops to look at anything. **PLACEHOLDER – VERIFY** with a real person.
+36. The title screen says "about half an hour". The robot takes about 17 minutes and never stops to look at anything. **PLACEHOLDER – VERIFY** with a real person.
 37. No analytics, no accounts, no cookies. The saved place lives only in the player's own browser. **[DEFAULT]**
 38. No open-source licence has been chosen for the game itself, so by default others may look but not reuse it. **[DEFAULT]**, yours to change.
 39. Beams are fainter when you stand inside one or right next to it. Before this, the best place to stand was also the place where you couldn't see who was coming.
@@ -48,3 +48,4 @@ Newest at the bottom. **[DEFAULT]** marks places where I took the obvious option
 41. A small star shows while a room loads, so a slow connection doesn't look like a crash.
 42. The trailer shows the first hole, the fights and the promise on the roof. It leaves out what the stars are, the picture in the upside-down room, the climb out and the ending. The voice through the hole is only ever "someone". **[DEFAULT]**
 43. In the trailer each of the eleven letters in the title lights up on one note of the game's eleven-note theme.
+44. The trailer is 81 seconds, 1600 by 900, and lives next to the game so it can be shared as a link too. **[DEFAULT]**

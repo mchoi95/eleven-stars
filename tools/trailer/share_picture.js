@@ -1,0 +1,1 @@
+await wt(3000); G.ui.letters(11); document.getElementById('menu').style.display='none'; document.getElementById('foot').style.display='none'; document.getElementById('title').style.padding='7vh 6vw'; for(let i=0;i<60;i++) await run(.1,1/20); draw(); await wt(1500)

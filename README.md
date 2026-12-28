@@ -2,7 +2,7 @@
 
 *A short first-person story about a city lit by candles, and what comes in through the holes.*
 
-**Play it: https://mchoi95.github.io/eleven-stars/**
+**Play it: https://mchoi95.github.io/eleven-stars/** &nbsp; &nbsp; [Trailer, no spoilers](https://mchoi95.github.io/eleven-stars/trailer.mp4)
 
 Best on a laptop with a mouse and headphones. Also works on a phone held sideways. It saves your place.
 

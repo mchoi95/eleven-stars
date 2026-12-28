@@ -63,6 +63,9 @@ Hanne: dry, brave, short sentences. Teo: precise, counts things. Odile: warm, br
 
 ## Current state
 All eight areas, the boss, the ending, the epilogue and the credits are built and play from start to finish. Saved place, settings, touch controls and automatic picture quality work.
+Last full check: the robot player went from the title to the credits on the final build with no deaths, no errors and no missing files.
+Publishing: `main` holds the source, `gh-pages` holds the finished `public/` folder plus `trailer.mp4`. Always make the `prod` build before publishing.
+Trailer: `tools/trailer` (`film.cjs` films scenes, `edit.json` is the cut, `cut.py` puts it together). It must never show the under-sky room, the upside-down picture, the climb out or the meadow.
 **Not done by a human yet:** aim feel, difficulty, sound balance, real phones. See `EASY_VS_HARD.md`.
 
 ## Facts the ending relies on (don't break these)

@@ -29,7 +29,7 @@ An honest account. **PLACEHOLDER – VERIFY** marks any number I haven't been ab
 | What | Value | Trust it? |
 |---|---|---|
 | Whole download | about 37 MB, room by room as you go | measured |
-| Robot, start to finish | about 15 minutes | measured |
+| Robot, start to finish | about 17 minutes | measured |
 | First-time player | about half an hour | **PLACEHOLDER – VERIFY** |
 | Speed on an ordinary laptop | aims for 60 pictures a second, lowers sharpness if it can't | **PLACEHOLDER – VERIFY** |
 | Speed on a four-year-old phone | aims for 60, probably 30 to 60 at reduced sharpness | **PLACEHOLDER – VERIFY** |
