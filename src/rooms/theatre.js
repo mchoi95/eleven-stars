@@ -1,14 +1,15 @@
 import { G, V, wait, until, tween, each, rnd, U, THREE, Snuffer, Taper, Sexton, near, alive, darken, relight, resetSnuff, getUp, drapes, nearestHole, heat, live, flat } from './kit.js'
 import { Crowd } from '../game/crowd.js'
-import { tex } from '../engine/world.js'
+import { tex, material } from '../engine/world.js'
 import { prop } from '../game/figure.js'
 export default {
   name: 'theatre', title: 'the Theatre', guns: [0], env: [0, 3.4, -15], reverb: [2.0, .34, 4600], fog: [.022, .012, .009], fogD: .011, warm: ['snuffer', 'taper', 'sexton'],
   nav: { top: 3.4, maxStep: 1.5, ok: p => p.y < .3 || p.y > 1.12 || (Math.abs(Math.abs(p.x) - 5.4) < .9 && p.z > -12.1) },
-  load: { inst: { curtL: { CURT: 1 }, curtR: { CURT: 1 } }, mat: m => m === 'canvas' ? { defines: { TEX: 1 }, uniforms: { tC: { value: tex('assets/tex/backdrop.webp', true) } } } : {} },
+  load: { solid: [[-10.05, 4, -4.6, .5, 9, 9.4, 3], [10.05, 4, -4.6, .5, 9, 9.4, 3]], inst: { curtL: { CURT: 1 }, curtR: { CURT: 1 } }, mat: m => m === 'canvas' ? { defines: { TEX: 1 }, uniforms: { tC: { value: tex('assets/tex/backdrop.webp', true) } } } : {} },
   setup(r, cp) {
     resetSnuff(); this.r = r; const m = r.marks; this.look = null; this.cur = drapes(r, 'curtL', 'curtR'); this.cur(cp === 'start' ? 0 : 1); this.crowd?.dispose()
     let s = 7; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; const list = []; m.seats.forEach((p, i) => { const row = Math.round((-p.z - 13.4) / 1.5), ais = Math.abs(p.x) < 1.8; if (rn() < (row < 5 ? .52 : .30) || (ais && row < 4)) list.push({ p: V(p.x, p.y, p.z + .03), yaw: 0, row, ais }) }); for (const p of m.boxes) for (const d of [-.45, .5]) if (rn() < .75) list.push({ p: V(p.x, p.y, p.z + d), yaw: p.x < 0 ? .9 : -.9, row: 99 })
+    if (!r.legs) r.legs = [-1, 1].map(sd => { const g = new THREE.PlaneGeometry(9.2, 5.5, 92, 1), q = g.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, .10 * Math.sin(q.getX(i) * 7.3) + .05 * Math.sin(q.getX(i) * 17 + 1)); g.computeVertexNormals(); g.rotateY(-sd * Math.PI / 2); g.translate(sd * 9.70, 3.9, -4.6); const m = new THREE.Mesh(g, material('velvet', 'probe', { side: THREE.DoubleSide })); r.group.add(m); return m })
     const mx = G.q?.crowd || 80; while (list.length > mx) list.splice(8 + Math.floor(rn() * (list.length - 8)), 1); this.crowd = new Crowd(list); r.group.add(this.crowd.g)
   },
   update(dt) { this.crowd.update(dt, this.look) },

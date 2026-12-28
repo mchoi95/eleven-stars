@@ -67,6 +67,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-a
 .pm .txt{font-size:18px;line-height:1.5;max-height:56vh;overflow:auto;padding-right:1em;touch-action:pan-y}
 .pm .txt h3{font-weight:400;font-size:22px;margin:.9em 0 .15em;color:#fff1d2}.pm .txt a{color:var(--ember)}
 .pm .btns{margin-top:.8em;display:flex;flex-direction:column;align-items:flex-start}
+.pm .note{font-size:16px;color:var(--dim)}
 body:has(#panel:not([hidden])) :is(#hud,#hint,#sub,#touch,#title){visibility:hidden}
 /* thumbs */
 body.touch .pm .seg button{padding:.42em .9em .5em}body.touch .pm input[type=range]{height:40px}

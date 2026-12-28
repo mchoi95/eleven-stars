@@ -81,6 +81,8 @@ export async function loadRoom(name, opt = {}) {
   // collision: bullets and bodies can see different things
   const cv = A(Float32Array, head.col.v), cs = A(Uint8Array, head.col.s); const sets = { shot: [[], []], move: [[], []] }
   for (let i = 0; i < cs.length; i++) { const who = cs[i] & 96, s = cs[i] & 31; for (const [k, bad] of [['shot', 64], ['move', 32]]) { if (who === bad) continue; for (let j = 0; j < 3; j++) { const o = i * 9 + j * 3; sets[k][0].push(cv[o], cv[o + 2], -cv[o + 1]) } sets[k][1].push(s) } }
+  // extra solid boxes a room script asks for: [x, y, z, width, height, depth, surface]
+  for (const [x, y, z, w, h, d, su = 2] of opt.solid || []) { const b = new THREE.BoxGeometry(w, h, d).toNonIndexed().translate(x, y, z), q = b.attributes.position.array; for (const k of ['shot', 'move']) { for (const v of q) sets[k][0].push(v); for (let i = 0; i < 12; i++) sets[k][1].push(su) } b.dispose() }
   for (const k of ['shot', 'move']) { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.BufferAttribute(new Float32Array(sets[k][0]), 3)); const tri = Uint8Array.from(sets[k][1]); const bvh = new MeshBVH(ge, { indirect: true }); room[k] = { bvh, tri } }
   room.enter = () => { U.probeA.value = room.probe.a; U.probeD.value = room.probe.d; U.probeLo.value.copy(room.probe.lo); U.probeHi.value.copy(room.probe.hi); const lo = toWorld([pr.lo[0], pr.hi[1], pr.lo[2]]), hi = toWorld([pr.hi[0], pr.lo[1], pr.hi[2]]); U.envLo.value.copy(lo); U.envHi.value.copy(hi) }
   room.dispose = () => { g.traverse(o => { o.geometry?.dispose(); if (o.material) o.material.dispose() }); lm?.dispose(); room.probe.a.dispose(); room.probe.d.dispose() }

@@ -12,7 +12,8 @@ export class Input {
     addEventListener('mouseup', e => { if (e.button === 0) this.fire = false }); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('wheel', e => { if (this.locked && Math.abs(e.deltaY) > 3) { const n = performance.now(); if (n - (this.wt || 0) > 180) { this.sw = Math.sign(e.deltaY); this.wt = n } } }, { passive: true })
     this.bindTouch()
   }
-  lock() { if (this.touch) return; try { const p = this.el.requestPointerLock?.(); p?.catch?.(() => { }) } catch { } }
+  // browsers refuse the mouse for a second after Esc, so ask once more
+  lock(again) { if (this.touch) return; try { const p = this.el.requestPointerLock?.(); p?.catch?.(() => { if (!again) setTimeout(() => { if (G.play && !G.paused && !this.locked) this.lock(1) }, 1350) }) } catch { } }
   bindTouch() {
     const $ = id => document.getElementById(id), pad = $('touch'), stick = $('stick'), nub = $('nub'); if (!pad) return; let L = null, R = null; const ids = {}
     const on = (id, f, g) => { const b = $(id); if (!b) return; b.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); f(e) }, { passive: false }); const up = e => { e.preventDefault(); b.classList.remove('on'); g?.(e) }; b.addEventListener('touchend', up); b.addEventListener('touchcancel', up) }

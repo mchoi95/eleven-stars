@@ -11,6 +11,8 @@ export default {
     for (const n of ['doorL', 'doorR']) this.door(n, this.dr); this.lev = cp === 'start' ? 0 : 1
   },
   place(q, dt) { const w = this.w * (1 - q.jolt * .9); q.th += q.sp * dt * w; q.ph += 1.7 * dt * w * Math.sign(q.sp); q.jolt = Math.max(0, q.jolt - dt * .7); const x = Math.sin(q.th) * q.R, z = Math.cos(q.th) * q.R, y = .04 * Math.max(0, Math.sin(this.t * 6.0)) * w; q.x = x; q.z = z; const sx = Math.sin(q.ph) * .43, sz = Math.cos(q.ph) * .43; q.a.pos.set(x + sx, y, z + sz); q.b.pos.set(x - sx, y, z - sz); if (!q.look) { q.a.yaw = q.ph + Math.PI; q.b.yaw = q.ph } q.bt -= dt * w; if (q.bt < 0) { q.bt = 1.05; G.ripple(x, z, .8) } },
+  // shut doors stay shut; open ones lead only as far as the porch
+  fence(p) { const z = this.dr > .6 ? -15.2 : -12.3; if (p.z < z) p.z = z; if (p.z < -12.6) p.x = Math.max(-1.05, Math.min(1.05, p.x)) },
   door(n, k) { const it = this.r.inst[n]; for (const m of it.meshes) { it.base.forEach((b, i) => m.setMatrixAt(i, M4.copy(b).multiply(R4.makeRotationY((n === 'doorL' ? 1 : -1) * 1.75 * k)))); m.instanceMatrix.needsUpdate = true } },
   spin(n, a, ax = 'y') { const it = this.r.inst[n]; for (const m of it.meshes) { it.base.forEach((b, i) => m.setMatrixAt(i, M4.copy(b).multiply(ax === 'y' ? R4.makeRotationY(a) : ax === 'z' ? R4.makeRotationZ(a) : R4.makeRotationX(a)))); m.instanceMatrix.needsUpdate = true } },
   update(dt) {
