@@ -5,5 +5,6 @@ import ballroom from './ballroom.js'
 import camera from './camera.js'
 import ascent from './ascent.js'
 import sky from './under.js'
-export const ROOMS = { roof, works, theatre, ballroom, camera, ascent, sky }
+import meadow from './meadow.js'
+export const ROOMS = { roof, works, theatre, ballroom, camera, ascent, sky, meadow }
 export const ORDER = ['roof', 'works', 'theatre', 'ballroom', 'camera', 'ascent', 'sky', 'meadow']

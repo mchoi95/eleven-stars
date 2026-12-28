@@ -87,3 +87,17 @@ body.touch #sub{padding-bottom:max(44px,11vh)}body.touch #sub p{font-size:18px}
 @media (orientation:portrait) and (pointer:coarse){#turn{display:grid}}
 @media (max-height:480px){#title{padding-top:22px;padding-bottom:16px}#foot{font-size:14px}.pm .row{font-size:17px;padding:.1em 0}.pm h2{margin-bottom:.1em}#hint,#prompt{font-size:18px}}
 @media (prefers-reduced-motion:reduce){#menu button,.pm button.m{transition:none}}
+
+/* closing credits */
+#roll{position:fixed;inset:0;overflow:hidden;z-index:6;transition:opacity .9s;text-align:center;-webkit-mask:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#roll.off{opacity:0}
+#roll>div{position:absolute;left:50%;top:100%;width:min(34em,86vw);margin-left:calc(min(34em,86vw)/-2);animation:roll 46s linear forwards;font-size:clamp(17px,2.7vh,24px);line-height:1.5;color:#ead9bb;text-shadow:0 1px 10px #000}
+#roll h2{font-weight:400;font-size:2.4em;margin:0 0 .3em;color:#fff1d2}
+#roll h3{font-weight:400;font-size:1em;color:var(--dim);margin:2.4em 0 .2em}
+#roll p{margin:.2em 0}
+#roll .st{color:var(--dim)}
+#roll .end{margin-top:5em;font-size:1.7em;color:#fff1d2}
+#roll a{color:inherit}
+#roll button{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));font:inherit;font-size:20px;background:none;border:0;color:var(--dim);cursor:pointer;padding:10px}
+#roll button:hover,#roll button:focus-visible{color:#fff}
+@keyframes roll{to{transform:translateY(calc(-100% - 100vh))}}
