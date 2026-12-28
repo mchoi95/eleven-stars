@@ -21,7 +21,7 @@ An honest account. **PLACEHOLDER – VERIFY** marks any number I haven't been ab
 - **Voices are computer-made.** Clear, but the big emotional lines (Mum in the meadow, the Chandler letting go) would be better with three real actors. This is the single best upgrade you could buy.
 - **Music and sound were built without ears.** I checked levels, lengths and tuning by measurement. I can't tell whether it moves anyone.
 - **Hands and faces are simple.** Scarves and shadows hide a lot.
-- **Thick light can hide enemies.** In a room with six or more beams, the fog gets bright enough to lose someone in it. It's partly the point, but it may annoy.
+- **Thick light can still hide enemies.** I made beams fainter near you, which fixed the worst of it. With six or more beams crossing in one room you can still lose someone in the glow. It's partly the point, but watch whether it annoys people.
 - **No remapping of keys, no controller support, and English only.**
 - **No colour-blind check.** "Verdigris green can be holed" is backed up by the rivet pattern, but it hasn't been tested with anyone.
 

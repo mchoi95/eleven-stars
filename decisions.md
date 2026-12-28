@@ -43,3 +43,8 @@ Newest at the bottom. **[DEFAULT]** marks places where I took the obvious option
 36. The title screen says "about half an hour". The robot takes about 15 minutes and never stops to look at anything. **PLACEHOLDER – VERIFY** with a real person.
 37. No analytics, no accounts, no cookies. The saved place lives only in the player's own browser. **[DEFAULT]**
 38. No open-source licence has been chosen for the game itself, so by default others may look but not reuse it. **[DEFAULT]**, yours to change.
+39. Beams are fainter when you stand inside one or right next to it. Before this, the best place to stand was also the place where you couldn't see who was coming.
+40. The title camera is tilted so that all eleven stars are always in view. One was cut off before, and the number is the point.
+41. A small star shows while a room loads, so a slow connection doesn't look like a crash.
+42. The trailer shows the first hole, the fights and the promise on the roof. It leaves out what the stars are, the picture in the upside-down room, the climb out and the ending. The voice through the hole is only ever "someone". **[DEFAULT]**
+43. In the trailer each of the eleven letters in the title lights up on one note of the game's eleven-note theme.
