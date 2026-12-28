@@ -3,6 +3,9 @@ import json,os,sys,numpy as np,sherpa_onnx,soundfile as sf,subprocess
 from scipy.signal import butter,sosfilt,fftconvolve,resample_poly
 ROOT=os.path.abspath(os.path.join(os.path.dirname(__file__),'../..')); K='/tmp/claude-0/s/826179941894/scratchpad/audio_src/kokoro/'; K+=os.listdir(K)[0]+'/'; W='/tmp/claude-0/s/826179941894/scratchpad/voice/'; os.makedirs(W,exist_ok=True); O=ROOT+'/public/assets/vo/'; os.makedirs(O,exist_ok=True)
 VO=dict(hanne=(23,1.02,0,1),teo=(23,1.0,4.2,1.13),mother=(21,1.0,0,1),chandler=(26,.80,-2.2,.95),elder=(20,.80,-1.0,1))   # speaker, speed, pitch (semitones), formant
+ONLY=set(sys.argv[2:])
+# lines a speech recogniser misheard: said in pieces, with a breath between, at their own speed
+SLOW={'m9':(['Hanne?','How is Teo?'],.92,.42),'u1':(['That was my daughter\'s room.','Please, do not shoot in there.'],.80,.5),'c15':(['It does that.'],.72,0),'c4':(['Mend it, please.','All of you.','Gently.'],.78,.4),'e7':(['One.'],.85,0),'m10':(['Counts what?'],.88,0),'r10':(['Do goodnight.','Do it properly.'],.95,.3),'w5':(['The wall.','Shoot the iron.','Behind it.'],.98,.18)}
 L=json.load(open(ROOT+'/src/game/lines.json')); part=sys.argv[1] if len(sys.argv)>1 else '0/1'; a,b=map(int,part.split('/'))
 LEX=W+'lexicon.txt'; X={'answered':'ˈ ɑ ː n s ə d','candleworks':'k ˈ a n d ə l w ˌ ɜ ː k s',"daughter's":'d ˈ ɔ ː t ə z','hanne':'h ˈ a n ə',"how's":'h ˌ W z',"mum's":'m ˈ ʌ m z',"one's":'w ˈ ʌ n z','teo':'t ˈ A Q',"that's":'ð ˈ a t s',"what's":'w ˈ ɒ t s'}
 if a==0 or not os.path.exists(LEX): open(LEX+str(a),'w').write(open(K+'lexicon-gb-en.txt').read().rstrip()+'\n'+'\n'.join(k+' '+v for k,v in X.items())+'\n'); os.replace(LEX+str(a),LEX)
@@ -13,9 +16,14 @@ def verb(x,sr,T,mix,lo=300,hi=5000,seed=1,pre=.02):
 rep={'love O':'love, O'}
 for i,(k,(who,txt)) in enumerate(L.items()):
     if i%b!=a: continue
+    if ONLY and k not in ONLY: continue
     sid,sp,st,fm=VO[who]; q=txt
     for x,y in rep.items(): q=q.replace(x,y)
-    g=t.generate(q,sid=sid,speed=sp); x=np.array(g.samples,'f8'); sr=g.sample_rate
+    def one(q,sp):
+        g=t.generate(q,sid=sid,speed=sp); x=np.array(g.samples,'f8'); e=np.where(np.abs(x)>.01)[0]; return x[max(e[0]-300,0):e[-1]+900],g.sample_rate
+    if k in SLOW:
+        bits,sp,gap=SLOW[k]; P=[one(b_,sp) for b_ in bits]; sr=P[0][1]; x=np.concatenate([y for p_ in P for y in(p_[0],np.zeros(int(gap*sr)))])
+    else: x,sr=one(q,sp)
     if st or fm!=1:
         import pyworld as pw
         f0,tt=pw.harvest(x,sr); sg=pw.cheaptrick(x,f0,tt,sr); ap=pw.d4c(x,f0,tt,sr); n=sg.shape[1]; idx=np.clip(np.arange(n)/fm,0,n-1); j=idx.astype(int); f=idx-j; j1=np.minimum(j+1,n-1); sg=sg[:,j]*(1-f)+sg[:,j1]*f; ap=ap[:,j]*(1-f)+ap[:,j1]*f; x=pw.synthesize(f0*2**(st/12),np.ascontiguousarray(sg),np.ascontiguousarray(ap),sr)
@@ -23,7 +31,7 @@ for i,(k,(who,txt)) in enumerate(L.items()):
     x=np.tanh(x*1.5)/np.tanh(1.5); sf.write(W+k+'_dry.wav',x,sr)
     if who=='chandler':
         if k in('c14','c15','c16','c17','c18','c9','c10','c11','c12','c13'): y=verb(x,sr,2.6,.34,120,4200,2)      # in the same room
-        else: y=bp(x,260,3100,sr)*1.5; y=np.tanh(y*1.8)*.7; y=verb(y,sr,3.2,.55,220,2600,3,.06)                      # through brass speaking horns
+        else: y=bp(x,260,3100,sr)*1.5; y=np.tanh(y*1.8)*.7; y=verb(y,sr,2.6,.40,220,2800,3,.06)                      # through brass speaking horns
     elif who=='mother' and k[0]=='m': y=bp(x,330,5200,sr)*1.25; y=verb(y,sr,1.1,.42,400,5000,4,.012); w=np.random.default_rng(i).normal(size=len(y)); w=bp(w,300,1400,sr)*(.5+.5*np.sin(np.arange(len(y))/sr*3+i)); y=y+w*.028   # through an iron hole, with wind
     elif k[0]=='e': y=x if k not in('e7','e8','e11') else verb(bp(x,300,5000,sr),sr,1.6,.4,300,4000,5)
     elif k[0]=='r': y=verb(x,sr,.35,.05,300,4000,6)
