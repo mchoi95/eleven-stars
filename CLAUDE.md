@@ -17,7 +17,7 @@ Each room must use the idea in a **new** way:
 | 2 | The Gaiety theatre (`theatre`) | big fight | Shoot through painted scenery and a painted sky. The audience stands up |
 | 3 | Drowned ballroom (`ballroom`) | quiet, then fight | Beams bounce off mirrors. Dancers cross them in waltz time |
 | 4 | Upside-down room (`camera`) | quiet | One hole is a pinhole camera: the outside world, upside down, on the walls. It blinks twice |
-| 5 | The great chandelier (`ascent`) | vertical fight | You rise; every hole you leave stays lit below you |
+| 5 | The great chandelier (`ascent`) | fight on a moving lift | You ride the chandelier up; holes slide down past you, so light comes and goes. At the top you see the whole city |
 | 6 | Under the sky (`sky`) | finale | The stars are holes. The Chandler plugs them; you reopen them |
 | 7 | Outside (`meadow`) | ending | You are the thing that covers the light |
 
@@ -51,3 +51,23 @@ Hanne: dry, brave, short sentences. Teo: precise, counts things. Odile: warm, br
 - `src/engine`: renderer, shaders, world loading, sound. `src/game`: player, guns, enemies, story. `src/rooms`: one script per room.
 - `node tools/dev.mjs` builds `public/game.js` (`prod` to minify). `public/` is the whole website.
 - Needs: Node 22, `npm install`.
+- `src/rooms/index.js` lists the rooms in order. Each room script has `setup`, `start(checkpoint)`, `update`, `stop`, and optional `fence` and `load.solid` (extra walls).
+- `G` (in `src/game/core.js`) is the shared state. Waits and tweens belong to a "run": leaving a room cancels them all, so scripts never leak into the next room.
+- Lighting: `LM` baked picture, `VC` baked per corner, `probe` for things that move. The daylight beams are live. Coordinates: Blender (x, y, z) becomes game (x, z, -y).
+- Sound: `tools/audio/{music,band,sfx,voices}.py` make every file in `public/assets/{music,sfx,vo}`. Script lines are in `src/game/lines.json`.
+
+## Testing without a person
+- Add `?test` to the address: the game then only moves when told to. `src/dev.js` holds a robot player (`bot`) and a clock (`run`). It is not in the published build.
+- Handy: `?q=low|med|high` forces a quality level.
+- Checks worth repeating after any change to a room: the robot plays it from start to end; the wall-gap test walks and dashes from every reachable spot; photographs at `q=high` after the final bake, not before.
+
+## Current state
+All eight areas, the boss, the ending, the epilogue and the credits are built and play from start to finish. Saved place, settings, touch controls and automatic picture quality work.
+**Not done by a human yet:** aim feel, difficulty, sound balance, real phones. See `EASY_VS_HARD.md`.
+
+## Facts the ending relies on (don't break these)
+- Twice covered means "I'm here". Teo teaches it on the roof and the eleventh star does it before anyone understands.
+- The Chandler never plugs Linnet's star.
+- Mum is never seen before the meadow, only heard through holes.
+- The twelfth note is heard only when the twelfth star appears.
+- After finishing, the title screen reads TWELVE STARS.
