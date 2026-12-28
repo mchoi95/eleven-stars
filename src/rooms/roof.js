@@ -21,7 +21,7 @@ export default {
   },
   async start(cp) {
     const p = G.pl, m = this.r.marks, au = G.au, sky = this.sky, T = this.teo; p.place(m.start, .25, .33); p.lan = .55
-    if (cp === 'title') { p.canFire = false; let t = 0; p.vm.visible = false; const b = p.yaw; each(dt => { t += dt; p.yaw = .27 + Math.sin(t * .11) * .025; p.pitch = .33 + Math.sin(t * .083) * .012; p.camera(dt, 0) }); return }
+    if (cp === 'title') { p.canFire = false; let t = 0; p.vm.visible = false; const b = p.yaw; each(dt => { t += dt; p.yaw = .27 + Math.sin(t * .11) * .025; p.pitch = .372 + Math.sin(t * .083) * .012; p.camera(dt, 0) }); return }
     if (cp === 'epilogue') return this.epilogue()
     G.play = true; this.sky.twelve = 0; p.vm.visible = true; p.canFire = false; p.speed = 2.7; p.hold(true); au.loop('city', .5); au.music('roof', { a: 1 }); U.uFlashC.value.setRGB(1, .6, .28)
     const say = (...a) => G.say(...a), tp = V(m.teo.x, 1.2, m.teo.z), look = n => { T.tgt = PT[n] }
