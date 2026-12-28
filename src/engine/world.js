@@ -36,7 +36,7 @@ export function material(name, kind = 'probe', o = {}) {
   else u.uCol.value.setRGB(...m.color)
   if (m.cloth) def.CLOTH = 1; if (m.wax === 1) def.CANDLEWAX = 1; if (m.wax === 2) { def.WAX = 1; u.uMelt = { value: 0 }; u.uGlow = { value: 0 }; u.uHit = { value: 0 } } if (m.emit) def.FLICK = 1; if (m.pup) def.PUP = m.pup
   if (o.uniforms) Object.assign(u, o.uniforms)
-  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: S.VERT, fragmentShader: S.FRAG, defines: def, side: o.side ?? THREE.FrontSide, transparent: !!o.transparent, depthWrite: o.depthWrite ?? true })
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: S.VERT, fragmentShader: S.FRAG, defines: def, side: o.side ?? (m.cloth ? THREE.DoubleSide : THREE.FrontSide), transparent: !!o.transparent, depthWrite: o.depthWrite ?? true })
   mat.name = name; return mat
 }
 const toWorld = p => new THREE.Vector3(p[0], p[2], -p[1])
