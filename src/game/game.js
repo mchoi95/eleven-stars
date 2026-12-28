@@ -63,7 +63,7 @@ G.fade = fade
 export const RM = { fresh: true }
 // lines queue up and never talk over each other
 G.say_q = Promise.resolve()
-G.say = (id, o = {}) => { const run = G.run; const p = G.say_q.then(async () => { if (run !== G.run) return new Promise(() => { }); const [who, text] = allLines[id]; let b = null; b = await Promise.race([G.au.say(id), new Promise(r => setTimeout(() => r(null), G.test ? 0 : 1500))]); if (run !== G.run) return new Promise(() => { }); const T = b ? b.duration : .5 + text.length * .058; const pos = typeof o.at === 'function' ? o.at() : o.at?.o || o.at?.p || o.at; G.log2?.push([+G.time.toFixed(1), id]); G.ui.sub(who, text); G.au.speak(b, { pos, v: o.v }); G.talk = who; await waitR(T + (o.gap ?? .22)); if (run === G.run) { G.ui.sub(); G.talk = null } }); G.say_q = p; return p }
+G.say = (id, o = {}) => { const run = G.run; const p = G.say_q.then(async () => { if (run !== G.run) return new Promise(() => { }); const [who, text] = allLines[id]; let b = null; if (!G.test) b = await Promise.race([G.au.say(id), new Promise(r => setTimeout(() => r(null), 1500))]); if (run !== G.run) return new Promise(() => { }); const T = b ? b.duration : .5 + text.length * .058; const pos = typeof o.at === 'function' ? o.at() : o.at?.o || o.at?.p || o.at; G.log2?.push([+G.time.toFixed(1), id]); G.ui.sub(who, text); G.au.speak(b, { pos, v: o.v }); G.talk = who; await waitR(T + (o.gap ?? .22)); if (run === G.run) { G.ui.sub(); G.talk = null } }); G.say_q = p; return p }
 G.chat = async (...ids) => { for (const i of ids) { if (typeof i === 'number') await wait(i); else await G.say(i) } }
 let rw = []; const waitR = s => new Promise(r => rw.push({ t: G.rt + s, r, run: G.run })); G.waitR = waitR; G.rt = 0
 G.slow = (ts, T) => { G.ts = ts; G.slowT = T }
@@ -74,8 +74,8 @@ export function step(rdt) {
   if (G.fd) { const f = G.fd; f.t += rdt; const k = clamp(f.t / f.s, 0, 1); G.fin.uFade.value = f.a + (f.to - f.a) * k * k * (3 - 2 * k); if (k >= 1) { G.fd = null; f.r() } }
   if (G.slowT > 0) { G.slowT -= rdt; if (G.slowT <= 0) G.tsTo = 1 } if (G.tsTo) { G.ts = damp(G.ts, 1, 3, rdt); if (G.ts > .985) { G.ts = 1; G.tsTo = 0 } }
   let dt = rdt * G.ts; if (G.hitstop > 0) { G.hitstop -= rdt; dt *= .06 } G.dt = dt; G.time += dt; if (G.play) G.stats.t = (G.stats.t || 0) + rdt; U.uTime.value = G.time % 3600; tickWaits(); tickTweens(dt); if (!G.room || !G.def) return
-  const p = G.pl; if (G.play && !loading) { p.update(dt, G.input); uses() } else G.ui.prompt(null); G.input.end(); G.nav?.update(dt, p.pos)
-  if (!loading) { for (const f of G.foes.slice()) if (!f.gone) f.update(dt); updateBeams(dt); updateGlobs(dt); updateRings(dt); updateProps(dt); for (const f of G.each.slice()) f(dt); G.def.update?.(dt) } G.fx.update(dt); softAim(dt)
+  const p = G.pl; if (G.play && !loading) { p.update(dt, G.input); uses() } else G.ui.prompt(null); G.nav?.update(dt, p.pos)
+  if (!loading) { for (const f of G.foes.slice()) if (!f.gone) f.update(dt); updateBeams(dt); updateGlobs(dt); updateRings(dt); updateProps(dt); for (const f of G.each.slice()) f(dt); G.def.update?.(dt) } G.input.end(); G.fx.update(dt); softAim(dt)
   occ.length = 0; for (const f of G.foes) if (f.kind !== 'taper') occ.push([f.pos, f.r * 1.25]); else if (f.n.y > .7) occ.push([f.pos, .34]); for (const o of G.shade || []) occ.push(o); occ.sort((a, b) => a[0].distanceToSquared(p.pos) - b[0].distanceToSquared(p.pos)); const n = Math.min(occ.length, 10); for (let i = 0; i < n; i++) U.uOcc.value[i].set(occ[i][0].x, occ[i][0].y, occ[i][0].z, occ[i][1]); U.uNO.value = n
   const hz = clamp((55 - p.hp) / 55, 0, 1) * (G.play ? 1 : 0); G.fin.uHurt.value = damp(G.fin.uHurt.value, clamp(hz * .75 + (p.flashH || 0) * .55, 0, 1), 10, rdt); G.ui.tick(); G.au.listen(G.cam)
 }
